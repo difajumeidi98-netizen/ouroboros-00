@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>05 // THE QIQIAOBAN SHADOW</title>
+    <style>
+        :root {
+            --bg-void: #030303;
+            --text-primary: #d4d4d4;
+            --text-muted: #555555;
+            --accent-venom: #8b0000;
+            --accent-glow: #c0392b;
+            --jade-stroke: #3d5a4c;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: stageFadeIn 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes stageFadeIn {
+            from { opacity: 0; transform: scale(0.985); filter: blur(5px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        .transition-curtain {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .transition-curtain.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1.6rem;
+            position: relative;
+        }
+
+        .stage-header {
+            font-size: 0.82rem;
+            letter-spacing: 0.45em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .tangram-canvas {
+            width: 100%;
+            max-width: 460px;
+            height: 220px;
+            border: 1px solid #171717;
+            background: radial-gradient(circle at center, #0a0a0a 0%, #030303 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .tangram-canvas svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .tan-piece {
+            fill: #0e0e0e;
+            stroke: #383838;
+            stroke-width: 1.2;
+            transition: fill 0.4s ease, stroke 0.4s ease;
+        }
+
+        .tan-piece:hover {
+            fill: #170808;
+            stroke: var(--accent-venom);
+        }
+
+        .serpent-eye-clue {
+            cursor: pointer;
+            animation: pulseEye 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseEye {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .whisper-box {
+            min-height: 1.4rem;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            color: #6b9e84;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            max-width: 550px;
+        }
+
+        .whisper-box.revealed {
+            opacity: 1;
+        }
+
+        .riddle-text {
+            font-size: 0.88rem;
+            line-height: 1.8;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+            max-width: 560px;
+        }
+
+        .format-hint {
+            font-size: 0.74rem;
+            letter-spacing: 0.2em;
+            color: #666666;
+        }
+
+        .input-zone {
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.2rem;
+        }
+
+        .cipher-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #333333;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            letter-spacing: 0.28em;
+            text-align: center;
+            padding: 0.6rem 0.5rem;
+            outline: none;
+            transition: border-color 0.4s ease;
+        }
+
+        .cipher-input:focus {
+            border-bottom-color: var(--accent-glow);
+        }
+
+        .cipher-input.error-shake {
+            animation: shakeHorizontal 0.45s ease;
+            border-bottom-color: #ff1e1e;
+        }
+
+        @keyframes shakeHorizontal {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .submit-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            letter-spacing: 0.35em;
+            cursor: pointer;
+            padding: 0.5rem 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            color: #ffffff;
+        }
+
+        .status-feedback {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            height: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .status-feedback.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="transition-curtain" id="curtain"></div>
+
+    <main class="container">
+        <div class="stage-header">05 // THE QIQIAOBAN SHADOW</div>
+        <div class="tangram-canvas">
+            <svg viewBox="0 0 460 220" fill="none" xmlns="http://w3.org">
+                <!-- Grid Referensi Tipis -->
+                <line x1="20" y1="180" x2="440" y2="180" stroke="#141414" stroke-width="1"/>
+
+                <!-- Keping 1: Kepala Ular (Persegi Miring, sisi = sqrt(2)) -->
+                <polygon class="tan-piece" points="55,75 80,50 105,75 80,100"/>
+
+                <!-- Keping 2: Leher Atas (Segitiga Kecil 1) -->
+                <polygon class="tan-piece" points="80,100 105,75 130,100"/>
+
+                <!-- Keping 3: Lengkungan Tubuh 1 (Segitiga Besar 1) -->
+                <polygon class="tan-piece" points="80,100 150,100 150,170"/>
+
+                <!-- Keping 4: Lengkungan Tubuh 2 (Segitiga Besar 2) -->
+                <polygon class="tan-piece" points="150,170 150,100 220,170"/>
+
+                <!-- Keping 5: Punggung Tengah (Segitiga Sedang) -->
+                <polygon class="tan-piece" points="185,135 235,85 285,135"/>
+
+                <!-- Keping 6: Pangkal Ekor (Segitiga Kecil 2) -->
+                <polygon class="tan-piece" points="260,110 310,110 285,135"/>
+
+                <!-- Keping 7: Ujung Ekor (Jajargenjang Terbalik) -->
+                <polygon class="tan-piece" points="310,110 360,110 385,85 335,85"/>
+
+                <!-- Garis Batas Luar Merah Samar -->
+                <polyline points="55,75 80,50 130,100 150,100 185,135 235,85 260,110 310,110 335,85 385,85 360,110 285,135 220,170 150,170 80,100 55,75"
+                          stroke="#8b0000" stroke-width="1.4" fill="none"/>
+
+                <!-- Clue Tersembunyi: Mata Ular di Kepala Tangram -->
+                <circle id="serpentEyeClue" class="serpent-eye-clue" cx="76" cy="74" r="3.2" fill="#c0392b"/>
+            </svg>
+        </div>
+
+        <div id="whisperBox" class="whisper-box">
+            [SONG DYNASTY SCROLL]: ORIGIN SQUARE AREA = 16 (SIDE = 4). RATIONAL + IRRATIONAL PERIMETER: a + b√2.
+        </div>
+
+        <p class="riddle-text">
+            Seven geometric shards of the ancient Qiqiaoban cast the shadow of a coiling viper.<br>
+            Cut from a primal square of area sixteen, every edge obeys exact Euclidean proportion.<br>
+            Determine the exact outer perimeter enclosing the entire silhouette.
+        </p>
+
+        <div class="format-hint">FORMAT: a+bV2 (EXAMPLE: 10+4V2)</div>
+
+        <div class="input-zone">
+            <input type="text" id="answerInput" class="cipher-input" placeholder="EXACT PERIMETER" autocomplete="off" spellcheck="false">
+            <button type="button" id="submitBtn" class="submit-btn">SUBMIT</button>
+            <div id="statusMsg" class="status-feedback">GEOMETRIC MISMATCH</div>
+        </div>
+    </main>
+     <!--
+    ========================================================================================
+    [STAGE 05 // QIQIAOBAN GEOMETRY ARCHIVE]
+    TOTAL AREA = 16 -> UNIT SQUARE SIDE = 4.
+    SMALL TRIANGLE LEGS = sqrt(2), HYPOTENUSE = 2.
+    MEDIUM TRIANGLE LEGS = 2, HYPOTENUSE = 2*sqrt(2).
+    LARGE TRIANGLE LEGS = 2*sqrt(2), HYPOTENUSE = 4.
+    SQUARE SIDE = sqrt(2). PARALLELOGRAM SIDES = 2 AND sqrt(2).
+    EXACT EXTERIOR PERIMETER = 14 + 6*sqrt(2) -> INPUT: 14+6V2
+    ========================================================================================
+    -->
+    <script>
+        (function() {
+            'use strict';
+
+            const serpentEyeClue = document.getElementById('serpentEyeClue');
+            const whisperBox = document.getElementById('whisperBox');
+            serpentEyeClue.addEventListener('click', function() {
+                whisperBox.classList.toggle('revealed');
+            });
+
+            async function computeSHA256(message) {
+                const msgBuffer = new TextEncoder().encode(message);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            const answerInput = document.getElementById('answerInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMsg');
+            const curtain = document.getElementById('curtain');
+
+            let isProcessing = false;
+
+            async function verifyStage05() {
+                if (isProcessing) return;
+                // Normalisasi input: hapus spasi, ubah simbol akar √ menjadi V, kapitalisasi
+                const normalized = answerInput.value
+                    .trim()
+                    .replace(/\s+/g, '')
+                    .replace(/√/g, 'V')
+                    .toUpperCase();
+
+                if (!normalized) return;
+
+                isProcessing = true;
+
+                // Jawaban valid: "14+6V2"
+                const computed = await computeSHA256(normalized);
+                const expectedDigest = await computeSHA256(atob("MTQrNlYy"));
+
+                if (computed === expectedDigest) {
+                    statusMsg.style.color = "#4ade80";
+                    statusMsg.textContent = "SHADOW MEASURED";
+                    statusMsg.classList.add('visible');
+
+                    sessionStorage.setItem('ouroboros_stage_05', 'cleared');
+
+                    setTimeout(() => {
+                        curtain.classList.add('active');
+                    }, 500);
+
+                    setTimeout(() => {
+                        window.location.href = 'stage-06.html';
+                    }, 1900);
+                } else {
+                    statusMsg.style.color = "#c0392b";
+                    statusMsg.textContent = "GEOMETRIC MISMATCH";
+                    statusMsg.classList.add('visible');
+                    answerInput.classList.add('error-shake');
+
+                    setTimeout(() => {
+                        answerInput.classList.remove('error-shake');
+                        isProcessing = false;
+                    }, 500);
+
+                    setTimeout(() => {
+                        statusMsg.classList.remove('visible');
+                    }, 2200);
+                }
+            }
+
+            submitBtn.addEventListener('click', verifyStage05);
+            answerInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    verifyStage05();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
+
