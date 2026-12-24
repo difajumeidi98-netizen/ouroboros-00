@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>03 // THE SEVEN BRIDGES</title>
+    <style>
+        :root {
+            --bg-void: #030303;
+            --text-primary: #d4d4d4;
+            --text-muted: #555555;
+            --accent-venom: #8b0000;
+            --accent-glow: #c0392b;
+            --water-dark: #0a1118;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: stageFadeIn 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes stageFadeIn {
+            from { opacity: 0; transform: scale(0.985); filter: blur(5px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        .transition-curtain {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .transition-curtain.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1.5rem;
+            position: relative;
+        }
+
+        .stage-header {
+            font-size: 0.82rem;
+            letter-spacing: 0.45em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .map-frame {
+            width: 100%;
+            max-width: 440px;
+            height: 260px;
+            border: 1px solid #1a1a1a;
+            background: radial-gradient(circle at center, #080d12 0%, #030303 100%);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .map-frame svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .land-node {
+            cursor: pointer;
+            transition: transform 0.2s ease, fill 0.3s ease;
+        }
+
+        .land-node:hover circle {
+            stroke: var(--accent-glow);
+            fill: #1a0707;
+        }
+
+        .hidden-stone {
+            cursor: pointer;
+            opacity: 0.25;
+            transition: opacity 0.4s ease;
+        }
+
+        .hidden-stone:hover {
+            opacity: 0.9;
+        }
+
+        .bridge-line {
+            stroke: #4a4a4a;
+            stroke-width: 3;
+            transition: stroke 0.35s ease, opacity 0.6s ease;
+        }
+
+        .bridge-line.crossed {
+            stroke: var(--accent-glow);
+        }
+
+        .bridge-line.secret-bridge {
+            opacity: 0;
+            stroke-dasharray: 4 3;
+        }
+
+        .bridge-line.secret-bridge.unlocked {
+            opacity: 1;
+        }
+
+        .whisper-box {
+            min-height: 1.3rem;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            color: #6b8cae;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            max-width: 540px;
+        }
+
+        .whisper-box.revealed {
+            opacity: 1;
+        }
+
+        .riddle-text {
+            font-size: 0.88rem;
+            line-height: 1.75;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+            max-width: 550px;
+        }
+
+        .path-display {
+            font-size: 1rem;
+            letter-spacing: 0.35em;
+            color: #ffffff;
+            min-height: 1.6rem;
+            border-bottom: 1px solid #2b2b2b;
+            padding: 0.3rem 1rem;
+            min-width: 240px;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 1.8rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+            cursor: pointer;
+            padding: 0.4rem 0.8rem;
+            transition: color 0.3s ease;
+        }
+
+        .action-btn:hover {
+            color: #ffffff;
+        }
+
+        .status-feedback {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            height: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .status-feedback.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="transition-curtain" id="curtain"></div>
+
+    <main class="container">
+        <div class="stage-header">03 // THE SEVEN BRIDGES</div>
+        <div class="map-frame">
+            <svg viewBox="0 0 440 260" fill="none" xmlns="http://w3.org">
+                <!-- Aliran Sungai Pregel -->
+                <path d="M0 95 Q 150 85, 260 110 T 440 80" stroke="#111d29" stroke-width="26" fill="none"/>
+                <path d="M0 165 Q 150 175, 260 150 T 440 180" stroke="#111d29" stroke-width="26" fill="none"/>
+                <path d="M260 110 Q 285 130, 260 150" stroke="#111d29" stroke-width="30" fill="none"/>
+
+                <!-- 7 Jembatan Klasik Königsberg -->
+                <!-- A ke B (2 Jembatan) -->
+                <line id="b-AB1" class="bridge-line" x1="125" y1="62" x2="125" y2="115"/>
+                <line id="b-AB2" class="bridge-line" x1="175" y1="62" x2="175" y2="115"/>
+
+                <!-- C ke B (2 Jembatan) -->
+                <line id="b-BC1" class="bridge-line" x1="125" y1="145" x2="125" y2="198"/>
+                <line id="b-BC2" class="bridge-line" x1="175" y1="145" x2="175" y2="198"/>
+
+                <!-- B ke D (1 Jembatan) -->
+                <line id="b-BD1" class="bridge-line" x1="215" y1="130" x2="325" y2="130"/>
+
+                <!-- A ke D (1 Jembatan) -->
+                <line id="b-AD1" class="bridge-line" x1="205" y1="52" x2="335" y2="112"/>
+
+                <!-- C ke D (1 Jembatan) -->
+                <line id="b-CD1" class="bridge-line" x1="205" y1="208" x2="335" y2="148"/>
+
+                <!-- Jembatan ke-8 Rahasia (A ke B Sunken Causeway) -->
+                <line id="b-AB3" class="bridge-line secret-bridge" x1="150" y1="62" x2="150" y2="115"/>
+
+                <!-- Clue Tersembunyi: Batu Karang di Sungai antara A dan B -->
+                <g id="secretStone" class="hidden-stone">
+                    <polygon points="150,82 156,88 150,94 144,88" fill="#4e6e8e"/>
+                </g>
+
+                <!-- 4 Simpul Daratan (Klik untuk melangkah) -->
+                <!-- Daratan A (Utara) -->
+                <g class="land-node" data-node="A">
+                    <circle cx="160" cy="45" r="22" fill="#0d0d0d" stroke="#444444" stroke-width="1.5"/>
+                    <text x="160" y="50" fill="#d4d4d4" font-size="13" text-anchor="middle">A</text>
+                </g>
+
+                <!-- Daratan B (Pulau Tengah Kneiphof) -->
+                <g class="land-node" data-node="B">
+                    <circle cx="160" cy="130" r="24" fill="#0d0d0d" stroke="#444444" stroke-width="1.5"/>
+                    <text x="160" y="135" fill="#d4d4d4" font-size="13" text-anchor="middle">B</text>
+                </g>
+
+                <!-- Daratan C (Selatan) -->
+                <g class="land-node" data-node="C">
+                    <circle cx="160" cy="215" r="22" fill="#0d0d0d" stroke="#444444" stroke-width="1.5"/>
+                    <text x="160" y="220" fill="#d4d4d4" font-size="13" text-anchor="middle">C</text>
+                </g>
+
+                <!-- Daratan D (Timur Lomse) -->
+                <g class="land-node" data-node="D">
+                    <circle cx="355" cy="130" r="22" fill="#0d0d0d" stroke="#444444" stroke-width="1.5"/>
+                    <text x="355" y="135" fill="#d4d4d4" font-size="13" text-anchor="middle">D</text>
+                </g>
+            </svg>
+        </div>
+
+        <div id="whisperBox" class="whisper-box">
+            [EULER'S MARGINALIA]: FOUR ODD VERTICES FORBID A WALK. RAISE THE SUNKEN STONE BETWEEN A AND B TO PARITY TWO.
+        </div>
+
+        <p class="riddle-text">
+            Four landmasses divided by dark waters. Seven stone arches stand visible,<br>
+            yet Euler proved no serpent may cross all seven once without lifting its head.<br>
+            Awaken the eighth crossing beneath the current, then trace the unbroken path.
+        </p>
+
+        <div class="path-display" id="pathDisplay">_</div>
+
+        <div class="controls-row">
+            <button type="button" id="resetBtn" class="action-btn">RESET PATH</button>
+            <button type="button" id="submitBtn" class="action-btn">SEAL WALK</button>
+        </div>
+
+        <div id="statusMsg" class="status-feedback">INCOMPLETE WALK</div>
+    </main>
+    <!--
+    ========================================================================================
+    [STAGE 03 // KONIGSBERG GRAPH ARCHIVE]
+    INITIAL DEGREES: deg(A)=3, deg(B)=5, deg(C)=3, deg(D)=3 -> NO EULERIAN PATH.
+    UNLOCKING SECRET BRIDGE (A-B) SHIFTS DEGREES TO: deg(A)=4, deg(B)=6, deg(C)=3, deg(D)=3.
+    EXACTLY TWO ODD VERTICES REMAIN (C AND D).
+    VALID 8-BRIDGE WALK (9 VERTICES): C-B-A-B-A-D-C-B-D
+    ========================================================================================
+    -->
+    <script>
+        (function() {
+            'use strict';
+
+            let secretUnlocked = false;
+            let walkedNodes = [];
+            let usedBridges = new Set();
+            let isProcessing = false;
+
+            const secretStone = document.getElementById('secretStone');
+            const secretBridgeEl = document.getElementById('b-AB3');
+            const whisperBox = document.getElementById('whisperBox');
+            const pathDisplay = document.getElementById('pathDisplay');
+            const statusMsg = document.getElementById('statusMsg');
+            const curtain = document.getElementById('curtain');
+
+            // Definisi seluruh jembatan tersedia beserta pasangan simpulnya
+            function getAvailableBridges() {
+                const list = [
+                    { id: 'b-AB1', u: 'A', v: 'B' },
+                    { id: 'b-AB2', u: 'A', v: 'B' },
+                    { id: 'b-BC1', u: 'B', v: 'C' },
+                    { id: 'b-BC2', u: 'B', v: 'C' },
+                    { id: 'b-BD1', u: 'B', v: 'D' },
+                    { id: 'b-AD1', u: 'A', v: 'D' },
+                    { id: 'b-CD1', u: 'C', v: 'D' }
+                ];
+                if (secretUnlocked) {
+                    list.push({ id: 'b-AB3', u: 'A', v: 'B' });
+                }
+                return list;
+            }
+
+            // Aktifkan jembatan ke-8 saat batu karang samar di tengah sungai diklik
+            secretStone.addEventListener('click', function() {
+                if (!secretUnlocked) {
+                    secretUnlocked = true;
+                    secretBridgeEl.classList.add('unlocked');
+                    secretStone.style.opacity = '1';
+                    whisperBox.classList.add('revealed');
+                } else {
+                    whisperBox.classList.toggle('revealed');
+                }
+            });
+
+            function updateDisplay() {
+                pathDisplay.textContent = walkedNodes.length > 0 ? walkedNodes.join('-') : '_';
+            }
+
+            function triggerFeedback(msg, isError) {
+                statusMsg.style.color = isError ? "#c0392b" : "#4ade80";
+                statusMsg.textContent = msg;
+                statusMsg.classList.add('visible');
+                if (isError) {
+                    setTimeout(() => {
+                        statusMsg.classList.remove('visible');
+                    }, 2000);
+                }
+            }
+
+            function handleNodeClick(node) {
+                if (isProcessing) return;
+
+                if (walkedNodes.length === 0) {
+                    walkedNodes.push(node);
+                    updateDisplay();
+                    return;
+                }
+
+                const prevNode = walkedNodes[walkedNodes.length - 1];
+                if (prevNode === node) {
+                    triggerFeedback("NO SELF LOOP", true);
+                    return;
+                }
+
+                // Cari jembatan yang menghubungkan prevNode dan node yang belum terpakai
+                const bridges = getAvailableBridges();
+                const match = bridges.find(b =>
+                    !usedBridges.has(b.id) &&
+                    ((b.u === prevNode && b.v === node) || (b.u === node && b.v === prevNode))
+                );
+
+                if (!match) {
+                    triggerFeedback("NO UNUSED BRIDGE AVAILABLE", true);
+                    return;
+                }
+
+                usedBridges.add(match.id);
+                walkedNodes.push(node);
+                document.getElementById(match.id).classList.add('crossed');
+                updateDisplay();
+            }
+
+            document.querySelectorAll('.land-node').forEach(el => {
+                el.addEventListener('click', function() {
+                    const node = this.getAttribute('data-node');
+                    handleNodeClick(node);
+                });
+            });
+
+            function resetWalk() {
+                if (isProcessing) return;
+                walkedNodes = [];
+                usedBridges.clear();
+                document.querySelectorAll('.bridge-line').forEach(line => {
+                    line.classList.remove('crossed');
+                });
+                statusMsg.classList.remove('visible');
+                updateDisplay();
+            }
+
+            document.getElementById('resetBtn').addEventListener('click', resetWalk);
+
+            document.getElementById('submitBtn').addEventListener('click', function() {
+                if (isProcessing) return;
+
+                // Wajib melewati seluruh 8 jembatan (9 simpul)
+                if (secretUnlocked && usedBridges.size === 8 && walkedNodes.length === 9) {
+                    isProcessing = true;
+                    triggerFeedback("EULERIAN PATH SEALED", false);
+                    sessionStorage.setItem('ouroboros_stage_03', 'cleared');
+
+                    setTimeout(() => {
+                        curtain.classList.add('active');
+                    }, 600);
+
+                    setTimeout(() => {
+                        window.location.href = 'stage-04.html';
+                    }, 2000);
+                } else {
+                    triggerFeedback("ALL 8 BRIDGES MUST BE CROSSED ONCE", true);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
