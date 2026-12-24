@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>06 // THE FLAVIUS CIRCLE</title>
+    <style>
+        :root {
+            --bg-void: #030303;
+            --text-primary: #d4d4d4;
+            --text-muted: #555555;
+            --accent-venom: #8b0000;
+            --accent-glow: #c0392b;
+            --crimson-dim: #4a0a0a;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: stageFadeIn 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes stageFadeIn {
+            from { opacity: 0; transform: scale(0.985); filter: blur(5px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        .transition-curtain {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .transition-curtain.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1.6rem;
+            position: relative;
+        }
+
+        .stage-header {
+            font-size: 0.82rem;
+            letter-spacing: 0.45em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .circle-arena {
+            width: 260px;
+            height: 260px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .circle-arena svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .orbit-ring {
+            transform-origin: 130px 130px;
+            animation: orbitPulse 24s linear infinite;
+        }
+
+        @keyframes orbitPulse {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .fang-clue {
+            cursor: pointer;
+            opacity: 0.3;
+            transition: opacity 0.4s ease, transform 0.3s ease;
+        }
+
+        .fang-clue:hover {
+            opacity: 1;
+        }
+
+        .whisper-box {
+            min-height: 1.4rem;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            color: #c96a6a;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            max-width: 550px;
+        }
+
+        .whisper-box.revealed {
+            opacity: 1;
+        }
+
+        .riddle-text {
+            font-size: 0.88rem;
+            line-height: 1.8;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+            max-width: 560px;
+        }
+
+        .rule-specs {
+            display: flex;
+            gap: 1.4rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            font-size: 0.76rem;
+            color: #777777;
+            letter-spacing: 0.16em;
+        }
+
+        .input-zone {
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.2rem;
+        }
+
+        .cipher-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #333333;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            letter-spacing: 0.3em;
+            text-align: center;
+            padding: 0.6rem 0.5rem;
+            outline: none;
+            transition: border-color 0.4s ease;
+        }
+
+        .cipher-input:focus {
+            border-bottom-color: var(--accent-glow);
+        }
+
+        .cipher-input.error-shake {
+            animation: shakeHorizontal 0.45s ease;
+            border-bottom-color: #ff1e1e;
+        }
+
+        @keyframes shakeHorizontal {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .submit-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            letter-spacing: 0.35em;
+            cursor: pointer;
+            padding: 0.5rem 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            color: #ffffff;
+        }
+
+        .status-feedback {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            height: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .status-feedback.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="transition-curtain" id="curtain"></div>
+
+    <main class="container">
+        <div class="stage-header">06 // THE FLAVIUS CIRCLE</div>
+        <div class="circle-arena">
+            <svg id="flaviusSvg" viewBox="0 0 260 260" fill="none" xmlns="http://w3.org">
+                <!-- Cincin Utama -->
+                <circle cx="130" cy="130" r="102" stroke="#1e1e1e" stroke-width="1.2"/>
+                <circle cx="130" cy="130" r="88" stroke="#2c0808" stroke-width="1" stroke-dasharray="3 5" class="orbit-ring"/>
+
+                <!-- Container 41 Simpul (Di-render presisi oleh JS) -->
+                <g id="nodesGroup"></g>
+
+                <!-- Clue Tersembunyi: Taring Ganda di Pusat Lingkaran -->
+                <g id="fangClue" class="fang-clue">
+                    <circle cx="130" cy="130" r="22" fill="#080808" stroke="#3a0a0a" stroke-width="1"/>
+                    <path d="M123 123 L126 138 L129 125 Z" fill="#8b0000"/>
+                    <path d="M137 123 L134 138 L131 125 Z" fill="#8b0000"/>
+                </g>
+            </svg>
+        </div>
+
+        <div id="whisperBox" class="whisper-box">
+            [YODFAT SCROLL]: EVERY 5TH ELIMINATION REVERSES DIRECTION. STEP FROM NEXT LIVING NODE IN NEW DIRECTION.
+        </div>
+
+        <p class="riddle-text">
+            Forty-one vipers form a closed circle, numbered 1 to 41 clockwise.<br>
+            Beginning at 1, every third serpent is devoured until a single survivor remains.<br>
+            Beware the wrath of the coil: every fifth slaughter inverts the direction of judgment.
+        </p>
+
+        <div class="rule-specs">
+            <span>N = 41</span>
+            <span>STEP k = 3</span>
+            <span>START = #1 (CW)</span>
+        </div>
+
+        <div class="input-zone">
+            <input type="text" id="answerInput" class="cipher-input" placeholder="SURVIVOR NUMBER" autocomplete="off" spellcheck="false">
+            <button type="button" id="submitBtn" class="submit-btn">SUBMIT</button>
+            <div id="statusMsg" class="status-feedback">SWALLOWED BY THE COIL</div>
+        </div>
+    </main>
+    <!--
+    ========================================================================================
+    [STAGE 06 // JOSEPHUS REVERSAL ARCHIVE]
+    N = 41, STEP k = 3, START AT INDEX 0 (VALUE 1), DIRECTION = +1 (CW).
+    ON EVERY 5TH ELIMINATION (5, 10, 15, 20, 25, 30, 35, 40):
+    DIRECTION FLIPS (* -1), AND COUNTING RESUMES AT ADJACENT LIVING NODE IN NEW DIRECTION.
+    EXACT SURVIVOR = 33.
+    ========================================================================================
+    -->
+    <script>
+        (function() {
+            'use strict';
+
+            // Render 41 simpul melingkar secara presisi pada SVG
+            const nodesGroup = document.getElementById('nodesGroup');
+            const totalNodes = 41;
+            const centerX = 130;
+            const centerY = 130;
+            const radius = 102;
+
+            for (let i = 0; i < totalNodes; i++) {
+                const angle = (i / totalNodes) * (2 * Math.PI) - (Math.PI / 2);
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+
+                const dot = document.createElementNS('http://w3.org', 'circle');
+                dot.setAttribute('cx', x.toFixed(2));
+                dot.setAttribute('cy', y.toFixed(2));
+                dot.setAttribute('r', i === 0 ? '3.4' : '2.1');
+                dot.setAttribute('fill', i === 0 ? '#c0392b' : '#555555');
+                nodesGroup.appendChild(dot);
+
+                if (i === 0 || (i + 1) % 5 === 0) {
+                    const labelRadius = 116;
+                    const lx = centerX + labelRadius * Math.cos(angle);
+                    const ly = centerY + labelRadius * Math.sin(angle) + 3;
+                    const txt = document.createElementNS('http://w3.org', 'text');
+                    txt.setAttribute('x', lx.toFixed(2));
+                    txt.setAttribute('y', ly.toFixed(2));
+                    txt.setAttribute('fill', i === 0 ? '#c0392b' : '#4a4a4a');
+                    txt.setAttribute('font-size', '7.5');
+                    txt.setAttribute('text-anchor', 'middle');
+                    txt.textContent = String(i + 1);
+                    nodesGroup.appendChild(txt);
+                }
+            }
+
+            // Clue Interaktif saat taring pusat ditekan
+            const fangClue = document.getElementById('fangClue');
+            const whisperBox = document.getElementById('whisperBox');
+            fangClue.addEventListener('click', function() {
+                whisperBox.classList.toggle('revealed');
+            });
+
+            async function computeSHA256(message) {
+                const msgBuffer = new TextEncoder().encode(message);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            const answerInput = document.getElementById('answerInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMsg');
+            const curtain = document.getElementById('curtain');
+
+            let isProcessing = false;
+
+            async function verifyStage06() {
+                if (isProcessing) return;
+                const rawValue = answerInput.value.trim().replace(/^0+/, '');
+                if (!rawValue) return;
+
+                isProcessing = true;
+
+                // Jawaban valid: "33"
+                const computed = await computeSHA256(rawValue);
+                const expectedDigest = await computeSHA256(atob("MzM="));
+
+                if (computed === expectedDigest) {
+                    statusMsg.style.color = "#4ade80";
+                    statusMsg.textContent = "SOLE SURVIVOR IDENTIFIED";
+                    statusMsg.classList.add('visible');
+
+                    sessionStorage.setItem('ouroboros_stage_06', 'cleared');
+
+                    setTimeout(() => {
+                        curtain.classList.add('active');
+                    }, 500);
+
+                    setTimeout(() => {
+                        window.location.href = 'stage-07.html';
+                    }, 1900);
+                } else {
+                    statusMsg.style.color = "#c0392b";
+                    statusMsg.textContent = "SWALLOWED BY THE COIL";
+                    statusMsg.classList.add('visible');
+                    answerInput.classList.add('error-shake');
+
+                    setTimeout(() => {
+                        answerInput.classList.remove('error-shake');
+                        isProcessing = false;
+                    }, 500);
+
+                    setTimeout(() => {
+                        statusMsg.classList.remove('visible');
+                    }, 2200);
+                }
+            }
+
+            submitBtn.addEventListener('click', verifyStage06);
+            answerInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    verifyStage06();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
