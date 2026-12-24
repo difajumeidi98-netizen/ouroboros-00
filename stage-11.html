@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>11 // THE WILES DIOPHANTINE ABYSS</title>
+    <style>
+        :root {
+            --bg-void: #030303;
+            --text-primary: #d4d4d4;
+            --text-muted: #555555;
+            --accent-venom: #8b0000;
+            --accent-glow: #c0392b;
+            --stone-border: #242424;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: stageFadeIn 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes stageFadeIn {
+            from { opacity: 0; transform: scale(0.985); filter: blur(5px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        .transition-curtain {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .transition-curtain.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1.6rem;
+            position: relative;
+        }
+
+        .stage-header {
+            font-size: 0.82rem;
+            letter-spacing: 0.45em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .monolith-slab {
+            width: 100%;
+            max-width: 480px;
+            padding: 1.8rem 1.5rem 1.3rem 1.5rem;
+            background: radial-gradient(circle at top, #0d0707 0%, #060606 100%);
+            border: 1px solid var(--stone-border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.1rem;
+            position: relative;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.9);
+        }
+
+        .fermat-quote {
+            font-size: 0.72rem;
+            font-style: italic;
+            color: #6e6e6e;
+            letter-spacing: 0.06em;
+        }
+
+        .equation-display {
+            font-size: 1.55rem;
+            letter-spacing: 0.18em;
+            color: #f0f0f0;
+            padding: 0.5rem 0;
+            text-shadow: 0 0 12px rgba(139, 0, 0, 0.45);
+        }
+
+        .equation-display sup {
+            font-size: 0.85rem;
+            color: var(--accent-glow);
+        }
+
+        .taxicab-clue {
+            font-size: 0.7rem;
+            letter-spacing: 0.35em;
+            color: #3a3a3a;
+            cursor: pointer;
+            transition: color 0.4s ease, text-shadow 0.4s ease;
+            margin-top: 0.2rem;
+        }
+
+        .taxicab-clue:hover {
+            color: var(--accent-glow);
+            text-shadow: 0 0 8px rgba(192, 57, 43, 0.6);
+        }
+
+        .whisper-box {
+            min-height: 1.4rem;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            color: #c96a6a;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            max-width: 550px;
+        }
+
+        .whisper-box.revealed {
+            opacity: 1;
+        }
+
+        .riddle-text {
+            font-size: 0.88rem;
+            line-height: 1.8;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+            max-width: 560px;
+        }
+
+        .constraints-list {
+            display: flex;
+            gap: 1.3rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            font-size: 0.74rem;
+            color: #777777;
+            letter-spacing: 0.14em;
+        }
+
+        .input-zone {
+            width: 100%;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.2rem;
+        }
+
+        .cipher-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #333333;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            letter-spacing: 0.28em;
+            text-align: center;
+            padding: 0.6rem 0.5rem;
+            outline: none;
+            transition: border-color 0.4s ease;
+        }
+
+        .cipher-input:focus {
+            border-bottom-color: var(--accent-glow);
+        }
+
+        .cipher-input.error-shake {
+            animation: shakeHorizontal 0.45s ease;
+            border-bottom-color: #ff1e1e;
+        }
+
+        @keyframes shakeHorizontal {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .submit-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            letter-spacing: 0.35em;
+            cursor: pointer;
+            padding: 0.5rem 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            color: #ffffff;
+        }
+
+        .status-feedback {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            height: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .status-feedback.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="transition-curtain" id="curtain"></div>
+
+    <main class="container">
+        <div class="stage-header">11 // THE WILES DIOPHANTINE ABYSS</div>
+        <div class="monolith-slab">
+            <div class="fermat-quote">"Cubum autem in duos cubos... dividere fas non est." — 1637</div>
+            <div class="equation-display">
+                x<sup>3</sup> + y<sup>3</sup> + z<sup>3</sup> = w<sup>3</sup>
+            </div>
+            <!-- Clue Tersembunyi: Ukiran 1729 di Bawah Batu Nisan -->
+            <div class="taxicab-clue" id="taxicabClue">1729</div>
+        </div>
+
+        <div id="whisperBox" class="whisper-box">
+            [WILES MODULAR MARGIN]: PRIMITIVE CUBIC TUPLE WITH PRIME ANCHORS x = 7 AND z = 17. SOLVE FOR y AND w.
+        </div>
+
+        <p class="riddle-text">
+            For 358 years, Fermat's binary cube resisted all mortal proof until Wiles bridged elliptic curves.<br>
+            Ascend into the ternary Diophantine abyss: find four strictly ascending positive integers (x &lt; y &lt; z &lt; w)<br>
+            whose cubes balance in primitive harmony beneath the upper bound w &lt; 25.
+        </p>
+
+        <div class="constraints-list">
+            <span>10 &lt; w &lt; 25</span>
+            <span>gcd(x,y,z,w) = 1</span>
+            <span>AT LEAST TWO PRIMES</span>
+        </div>
+
+        <div class="input-zone">
+            <input type="text" id="answerInput" class="cipher-input" placeholder="x,y,z,w" autocomplete="off" spellcheck="false">
+            <button type="button" id="submitBtn" class="submit-btn">PROVE</button>
+            <div id="statusMsg" class="status-feedback">UNPROVEN TUPLE</div>
+        </div>
+    </main>
+    <!--
+    ========================================================================================
+    [STAGE 11 // DIOPHANTINE CUBIC ARCHIVE]
+    FERMAT'S LAST THEOREM PROVES a^3 + b^3 = c^3 HAS NO POSITIVE INTEGER SOLUTIONS.
+    HOWEVER, EULER'S CUBIC EXTENSION x^3 + y^3 + z^3 = w^3 HAS PRIMITIVE SOLUTIONS:
+    7^3 + 14^3 + 17^3 = 343 + 2744 + 4913 = 8000 = 20^3.
+    CONSTRAINTS: 7 < 14 < 17 < 20 (< 25), gcd(7,14,17,20) = 1, PRIMES = {7, 17}.
+    ========================================================================================
+    -->
+    <script>
+        (function() {
+            'use strict';
+
+            const taxicabClue = document.getElementById('taxicabClue');
+            const whisperBox = document.getElementById('whisperBox');
+            taxicabClue.addEventListener('click', function() {
+                whisperBox.classList.toggle('revealed');
+            });
+
+            async function computeSHA256(message) {
+                const msgBuffer = new TextEncoder().encode(message);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            const answerInput = document.getElementById('answerInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMsg');
+            const curtain = document.getElementById('curtain');
+
+            let isProcessing = false;
+
+            async function verifyStage11() {
+                if (isProcessing) return;
+                // Normalisasi: hapus semua spasi di sekitar koma
+                const normalized = answerInput.value.trim().replace(/\s+/g, '');
+                if (!normalized) return;
+
+                isProcessing = true;
+
+                // Jawaban valid: "7,14,17,20"
+                const computed = await computeSHA256(normalized);
+                const expectedDigest = await computeSHA256(atob("NywxNCwxNywyMA=="));
+
+                if (computed === expectedDigest) {
+                    statusMsg.style.color = "#4ade80";
+                    statusMsg.textContent = "Q.E.D. // PROOF VERIFIED";
+                    statusMsg.classList.add('visible');
+
+                    sessionStorage.setItem('ouroboros_stage_11', 'cleared');
+
+                    setTimeout(() => {
+                        curtain.classList.add('active');
+                    }, 500);
+
+                    setTimeout(() => {
+                        window.location.href = 'stage-12.html';
+                    }, 1900);
+                } else {
+                    statusMsg.style.color = "#c0392b";
+                    statusMsg.textContent = "UNPROVEN TUPLE";
+                    statusMsg.classList.add('visible');
+                    answerInput.classList.add('error-shake');
+
+                    setTimeout(() => {
+                        answerInput.classList.remove('error-shake');
+                        isProcessing = false;
+                    }, 500);
+
+                    setTimeout(() => {
+                        statusMsg.classList.remove('visible');
+                    }, 2200);
+                }
+            }
+
+            submitBtn.addEventListener('click', verifyStage11);
+            answerInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    verifyStage11();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
