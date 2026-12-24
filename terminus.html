@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>13 // OUROBOROS TERMINUS</title>
+    <style>
+        :root {
+            --bg-void: #030303;
+            --text-primary: #e0e0e0;
+            --text-muted: #666666;
+            --accent-venom: #8b0000;
+            --accent-glow: #c0392b;
+            --gold-seal: #b3925d;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: terminusFadeIn 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes terminusFadeIn {
+            from { opacity: 0; filter: blur(8px); }
+            to { opacity: 1; filter: blur(0); }
+        }
+
+        .transition-curtain {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.5s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .transition-curtain.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 2rem;
+            position: relative;
+        }
+
+        .stage-header {
+            font-size: 0.85rem;
+            letter-spacing: 0.48em;
+            color: var(--gold-seal);
+            text-transform: uppercase;
+        }
+
+        .eternal-sigil {
+            width: 220px;
+            height: 220px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .eternal-sigil svg {
+            width: 100%;
+            height: 100%;
+            animation: eternalSpin 60s linear infinite;
+            filter: drop-shadow(0 0 18px rgba(192, 57, 43, 0.45));
+        }
+
+        @keyframes eternalSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .final-proclamation {
+            font-size: 0.92rem;
+            line-height: 1.9;
+            letter-spacing: 0.06em;
+            color: var(--text-primary);
+            max-width: 550px;
+        }
+
+        .proof-card {
+            width: 100%;
+            max-width: 520px;
+            padding: 1.2rem 1.5rem;
+            background-color: #080808;
+            border: 1px solid #1f1f1f;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            color: #888888;
+        }
+
+        .proof-hash {
+            color: var(--accent-glow);
+            word-break: break-all;
+            font-size: 0.68rem;
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 0.4rem;
+        }
+
+        .ghost-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            letter-spacing: 0.32em;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .ghost-btn:hover {
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="transition-curtain" id="curtain"></div>
+
+    <main class="container">
+        <div class="stage-header">13 // THE ETERNAL RETURN</div>
+        <div class="eternal-sigil" aria-hidden="true">
+            <svg viewBox="0 0 200 200" fill="none" xmlns="http://w3.org">
+                <circle cx="100" cy="100" r="84" stroke="#2a1f10" stroke-width="1" stroke-dasharray="3 3"/>
+                <circle cx="100" cy="100" r="74" stroke="#8b0000" stroke-width="5"/>
+                <circle cx="100" cy="100" r="66" stroke="#b3925d" stroke-width="1.2" stroke-dasharray="6 4"/>
+                <!-- Kepala Ular Menggigit Ekornya Sendiri secara Utuh -->
+                <polygon points="106,26 91,19 94,26 91,33" fill="#c0392b"/>
+                <circle cx="98" cy="24" r="1.3" fill="#ffffff"/>
+                <text x="100" y="96" fill="#b3925d" font-size="8" text-anchor="middle" letter-spacing="3">OUROBOROS</text>
+                <text x="100" y="110" fill="#666666" font-size="8" text-anchor="middle" letter-spacing="4">00 // 13</text>
+            </svg>
+        </div>
+
+        <p class="final-proclamation">
+            The circle is complete. The serpent has swallowed its own tail.<br><br>
+            You have traversed the twelve labyrinths of number, geometry, probability, and cipher.<br>
+            Few possess the patience to look beneath the surface and the rigor to prove what lies hidden.<br><br>
+            End is beginning. Beginning is end.<br>
+            <span style="color: #8b0000;">00</span>
+        </p>
+
+        <div class="proof-card">
+            <div>STATUS: <span id="statusLabel" style="color: #4ade80;">CYCLE VERIFIED</span></div>
+            <div>TIMESTAMP: <span id="timeLabel">--</span></div>
+            <div>SIGNATURE: <span class="proof-hash" id="hashLabel">GENERATING...</span></div>
+        </div>
+
+        <div class="actions-row">
+            <button type="button" id="downloadProofBtn" class="ghost-btn">DOWNLOAD SEAL</button>
+            <button type="button" id="restartCycleBtn" class="ghost-btn">RETURN TO 00</button>
+        </div>
+    </main>
+    <!--
+    ========================================================================================
+    [TERMINUS // OUROBOROS-00 COMPLETION MONUMENT]
+    ALL 12 MATHEMATICAL & CRYPTOGRAPHIC TRIALS CLEARED.
+    ========================================================================================
+    -->
+    <script>
+        (function() {
+            'use strict';
+
+            const timeLabel = document.getElementById('timeLabel');
+            const hashLabel = document.getElementById('hashLabel');
+            const downloadProofBtn = document.getElementById('downloadProofBtn');
+            const restartCycleBtn = document.getElementById('restartCycleBtn');
+            const curtain = document.getElementById('curtain');
+
+            const completionTime = sessionStorage.getItem('ouroboros_completion_time') || new Date().toISOString();
+            timeLabel.textContent = completionTime;
+
+            let generatedSignature = "";
+
+            async function computeSHA256(message) {
+                const msgBuffer = new TextEncoder().encode(message);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            async function initSeal() {
+                const payload = "OUROBOROS-00::871-4237-33-20::" + completionTime;
+                generatedSignature = await computeSHA256(payload);
+                hashLabel.textContent = generatedSignature;
+            }
+
+            initSeal();
+
+            // Unduh berkas bukti penyelesaian resmi
+            downloadProofBtn.addEventListener('click', function() {
+                const certLines = [
+                    "================================================================",
+                    "                 OUROBOROS-00 // ETERNAL SEAL                   ",
+                    "================================================================",
+                    "",
+                    "TRIAL STATUS   : ALL 12 GATES CLEARED",
+                    "MASTER KEY     : 871-4237-33-20",
+                    "COMPLETED AT   : " + completionTime,
+                    "SHA-256 PROOF  : " + generatedSignature,
+                    "",
+                    "\"When the serpent bites its tail, the cycle begins anew.\"",
+                    "================================================================"
+                ].join("\r\n");
+
+                const blob = new Blob([certLines], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'ouroboros_seal_00.txt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+
+            // Kembali ke halaman awal (index.html) dengan transisi halus
+            restartCycleBtn.addEventListener('click', function() {
+                curtain.classList.add('active');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+            });
+        })();
+    </script>
+</body>
+</html>
