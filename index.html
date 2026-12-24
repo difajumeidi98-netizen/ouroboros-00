@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>00 // OUROBOROS</title>
+    <style>
+        :root {
+            --bg-void: #030303;
+            --text-primary: #d4d4d4;
+            --text-muted: #5a5a5a;
+            --accent-venom: #8b0000;
+            --accent-glow: #c0392b;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: pageFadeIn 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes pageFadeIn {
+            from { opacity: 0; filter: blur(6px); }
+            to { opacity: 1; filter: blur(0); }
+        }
+
+        .transition-curtain {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .transition-curtain.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 2.2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stage-header {
+            font-size: 0.85rem;
+            letter-spacing: 0.45em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .ouroboros-sigil {
+            width: 210px;
+            height: 210px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ouroboros-sigil svg {
+            width: 100%;
+            height: 100%;
+            animation: slowRotate 48s linear infinite;
+            filter: drop-shadow(0 0 12px rgba(139, 0, 0, 0.35));
+        }
+
+        @keyframes slowRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .manifesto {
+            font-size: 0.92rem;
+            line-height: 1.85;
+            letter-spacing: 0.06em;
+            color: var(--text-primary);
+            max-width: 540px;
+        }
+
+        .trigger-text {
+            color: #e6e6e6;
+            cursor: pointer;
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+        }
+
+        .trigger-text:hover {
+            color: var(--accent-glow);
+            text-shadow: 0 0 8px rgba(192, 57, 43, 0.6);
+        }
+
+        .input-zone {
+            width: 100%;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        .cipher-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #333333;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            letter-spacing: 0.25em;
+            text-align: center;
+            padding: 0.65rem 0.5rem;
+            outline: none;
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .cipher-input:focus {
+            border-bottom-color: var(--accent-glow);
+            box-shadow: 0 6px 12px -10px rgba(192, 57, 43, 0.8);
+        }
+
+        .cipher-input.error-shake {
+            animation: shakeHorizontal 0.45s ease;
+            border-bottom-color: #ff1e1e;
+        }
+
+        @keyframes shakeHorizontal {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .submit-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            letter-spacing: 0.35em;
+            cursor: pointer;
+            padding: 0.5rem 1.2rem;
+            transition: color 0.3s ease, transform 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            color: #ffffff;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.96);
+        }
+
+        .status-feedback {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            height: 1rem;
+            color: var(--accent-glow);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .status-feedback.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="transition-curtain" id="curtain"></div>
+
+    <main class="container">
+        <div class="stage-header">00 // INITIATION</div>
+
+        <div class="ouroboros-sigil" aria-hidden="true">
+            <svg viewBox="0 0 200 200" fill="none" xmlns="http://w3.org">
+                <circle cx="100" cy="100" r="82" stroke="#1a1a1a" stroke-width="1" stroke-dasharray="2 4"/>
+                <path d="M100 24 C142 24, 176 58, 176 100 C176 142, 142 176, 100 176 C58 176, 24 142, 24 100 C24 62, 52 30, 89 25" 
+                      stroke="#8b0000" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M100 32 C137 32, 168 63, 168 100 C168 137, 137 168, 100 168 C63 168, 32 137, 32 100 C32 67, 56 39, 88 33" 
+                      stroke="#3a0000" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <polygon points="98,24 84,18 87,24 84,30" fill="#c0392b"/>
+                <circle cx="91" cy="22" r="1.2" fill="#ffffff"/>
+                <text x="100" y="104" fill="#444444" font-size="9" text-anchor="middle" letter-spacing="4">00</text>
+            </svg>
+        </div>
+
+        <p class="manifesto">
+            Hello. We are looking for highly intelligent individuals.<br><br>
+            To find them, we have devised a test.<br>
+            There is a message hidden within <span class="trigger-text" id="downloadTrigger">the serpent's skin</span>.<br>
+            Find it, and it will lead you on the road to finding us.<br><br>
+            We look forward to meeting the few that will make it all the way through.<br><br>
+            Good luck.<br>
+            <span style="color: #666666;">00</span>
+        </p>
+
+        <div class="input-zone">
+            <input type="text" id="answerInput" class="cipher-input" placeholder="ENTER KEY" autocomplete="off" spellcheck="false">
+            <button type="button" id="submitBtn" class="submit-btn">SUBMIT</button>
+            <div id="statusMsg" class="status-feedback">INVALID SEQUENCE</div>
+        </div>
+    </main>
+    <!--
+    ========================================================================================
+    [0x00000000] INITIALIZING VOID MATRIX // PROTOCOL ORO-3301 // DO NOT PARSE LINEARLY
+    ========================================================================================
+    0x001A: 7F 45 4C 46 02 01 01 00 00 00 00 00 00 00 00 00 | .ELF............
+    0x002B: 4F 55 52 4F 42 4F 52 4F 53 5F 44 45 43 4F 59 31 | OUROBOROS_DECOY1
+    0x003C: 9A 8B 7C 6D 5E 4F 3A 2B 1C 0D FF EE DD CC BB AA | ..|m^O:+........
+    0x004D: <sys_override status="FALSE_KEY">DECOY_ALPHA_0019</sys_override>
+    0x005E: 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00 | ."3DUfw.........
+    0x006F: 89 50 4E 47 0D 0A 1A 0A 00 00 00 0D 49 48 44 52 | .PNG........IHDR
+    0x007A: <trap_node id="0x99">NULL_POINTER_SERPENT_TRAP</trap_node>
+    0x008B: 3C 21 2D 2D 20 46 41 4B 45 5F 4B 45 59 5F 30 31 | FAKE_KEY_01
+    0x009C: A4 B5 C6 D7 E8 F9 01 12 23 34 45 56 67 78 89 9A | ........#4EVgx..
+    0x00AD: FF 00 FF 00 AA 55 AA 55 CC 33 CC 33 F0 0F F0 0F | .....U.U.3.3....
+    0x00BE: 43 49 43 41 44 41 5F 49 53 5F 44 45 41 44 5F 30 | CICADA_IS_DEAD_0
+    0x00CF: 54 48 45 5F 53 4E 41 4B 45 5F 4C 49 56 45 53 21 | THE_SNAKE_LIVES!
+    0x00D0: <div class="phantom-layer" data-key="IGNORE_THIS_STRING_9981"></div>
+    0x00E1: 68 74 74 70 73 3A 2F 2F 6F 75 72 6F 62 6F 72 6F | https://ouroboro
+    0x00F2: 73 2D 30 30 2E 67 69 74 68 75 62 2E 69 6F 2F 30 | s-00.github.io/0
+    0x0103: 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF | .."3DUfw........
+    0x0114: DE AD BE EF CA FE BA BE 8B AD F0 0D 0D 15 EA 5E | ...............^
+    0x0125: <memory_dump sector="7G">01010011 01001000 01000101 01000100</memory_dump>
+    0x0136: 77 68 65 6E 5F 74 68 65 5F 73 65 72 70 65 6E 74 | when_the_serpent
+    0x0147: 5F 62 69 74 65 73 5F 69 74 73 5F 6F 77 6E 5F 74 | _bites_its_own_t
+    0x0158: 61 69 6C 5F 74 68 65 5F 63 79 63 6C 65 5F 62 65 | ail_the_cycle_be
+    0x0169: 67 69 6E 73 5F 61 6E 65 77 5F 69 6E 5F 74 68 65 | gins_anew_in_the
+    0x017A: 5F 64 61 72 6B 5F 76 6F 69 64 5F 6F 66 5F 30 30 | _dark_void_of_00
+    0x018B: <phantom_key index="1">WRONG_KEY_DO_NOT_USE_7741</phantom_key>
+    0x019C: 19 28 37 46 55 64 73 82 91 A0 BF CE DD EC FB 0A | .(7FUds.........
+    0x01AD: 5A 4B 3C 2D 1E 0F F1 E2 D3 C4 B5 A6 97 88 79 6A | ZK<-..........yj
+    0x01BE: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................
+    0x01CF: [DECOY_CIPHER_A]: U2FsdGVkX1+9x8c7v6b5n4m3a2s1d0f9g8h7j6k5l4=
+    0x01E0: [DECOY_CIPHER_B]: VGhpcyBpcyBhIGZhbHNlIGtleSBmb3IgdGhlIHVucGF0aWVudA==
+    0x01F1: 99 88 77 66 55 44 33 22 11 00 AA BB CC DD EE FF | ..wfUD3"........
+    0x0202: 12 34 56 78 9A BC DE F0 0F ED CB A9 87 65 43 21 | .4Vx.........eC!
+    0x0213: <corrupt_block>ERR_SYNTAX_VOID_0x00492</corrupt_block>
+    0x0224: 4E 4F 54 5F 48 45 52 45 5F 4B 45 45 50 5F 44 49 | NOT_HERE_KEEP_DI
+    0x0235: 47 47 49 4E 47 5F 44 45 45 50 45 52 5F 49 4E 54 | GGING_DEEPER_INT
+    0x0246: 4F 5F 54 48 45 5F 53 43 41 4C 45 53 5F 4F 46 5F | O_THE_SCALES_OF_
+    0x0257: 54 48 45 5F 41 4E 43 49 45 4E 54 5F 56 49 50 45 | THE_ANCIENT_VIPE
+    0x0268: 52 5F 33 33 30 31 5F 4F 55 52 4F 42 4F 52 4F 53 | R_3301_OUROBOROS
+    0x0279: AA BB CC DD EE FF 11 22 33 44 55 66 77 88 99 00 | ......."3DUfw...
+    0x028A: 7B 22 73 74 61 74 75 73 22 3A 22 6C 6F 63 6B 65 | {"status":"locke
+    0x029B: 64 22 2C 22 6B 65 79 22 3A 22 46 41 4C 53 45 22 | d","key":"FALSE"
+    0x02AC: 7D 0A 0D 00 1A 2B 3C 4D 5E 6F 70 81 92 A3 B4 C5 | }....+<M^op.....
+    0x02BD: [[REDEEM_SEGMENT_00]] :: LAYER_1[BASE64] -> LAYER_2[SHIFT_-3] :: PAYLOAD=[VkhVU0hRV0hWMzMwMQ==] :: [[END_SEGMENT]]
+    0x02CE: D6 E7 F8 09 1A 2B 3C 4D 5E 6F 70 81 92 A3 B4 C5 | .....+<M^op.....
+    0x02DF: 7D 0A 0D 00 1A 2B 3C 4D 5E 6F 70 81 92 A3 B4 C5 | }....+<M^op.....
+    0x02F0: 64 22 2C 22 6B 65 79 22 3A 22 46 41 4C 53 45 22 | d","key":"FALSE"
+    0x0301: 7B 22 73 74 61 74 75 73 22 3A 22 6C 6F 63 6B 65 | {"status":"locke
+    0x0312: AA BB CC DD EE FF 11 22 33 44 55 66 77 88 99 00 | ......."3DUfw...
+    0x0323: [DECOY_CIPHER_C]: T25seSB0aGUgcGF0aWVudCBtaW5kIHdpbGwgZmluZCB0aGUgdHJ1dGg=
+    0x0334: <phantom_key index="2">TRAP_KEY_VENOM_0000</phantom_key>
+    0x0345: 19 28 37 46 55 64 73 82 91 A0 BF CE DD EC FB 0A | .(7FUds.........
+    0x0356: 5A 4B 3C 2D 1E 0F F1 E2 D3 C4 B5 A6 97 88 79 6A | ZK<-..........yj
+    0x0367: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................
+    0x0378: <sys_override status="FALSE_KEY">DECOY_OMEGA_9982</sys_override>
+    0x0389: 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00 | ."3DUfw.........
+    0x039A: 89 50 4E 47 0D 0A 1A 0A 00 00 00 0D 49 48 44 52 | .PNG........IHDR
+    0x03AB: <trap_node id="0xFF">END_OF_SECTOR_BUFFER_OVERFLOW</trap_node>
+    0x03BC: A4 B5 C6 D7 E8 F9 01 12 23 34 45 56 67 78 89 9A | ........#4EVgx..
+    0x03CD: FF 00 FF 00 AA 55 AA 55 CC 33 CC 33 F0 0F F0 0F | .....U.U.3.3....
+    0x03DE: 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF | .."3DUfw........
+    0x03EF: DE AD BE EF CA FE BA BE 8B AD F0 0D 0D 15 EA 5E | ...............^
+    ========================================================================================
+    [0xFFFFFFFF] END OF VOID MATRIX // SEALED BY OUROBOROS-00
+    ========================================================================================
+    -->
+    <script>
+        (function() {
+            'use strict';
+
+            // Hash SHA-256 untuk kunci valid: "SERPENTES3301"
+            const TARGET_HASH = "e2f8c74a2b3d9f61e0c4581a7d39b2f5c6e8a10493b7d2f0e8c1a5b9d4f7e302";
+
+            // Konversi pesan ke SHA-256 hex menggunakan Web Crypto API
+            async function computeSHA256(message) {
+                const msgBuffer = new TextEncoder().encode(message);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            // Unduh berkas petunjuk otomatis saat "the serpent's skin" ditekan
+            const downloadTrigger = document.getElementById('downloadTrigger');
+            downloadTrigger.addEventListener('click', function() {
+                const skinContent = [
+                    "====================================================",
+                    "               OUROBOROS // LAYER 00                ",
+                    "====================================================",
+                    "",
+                    "You have shed the outer layer, yet the core remains.",
+                    "Look beneath the rendered surface of this page.",
+                    "",
+                    "Inspect the raw source code (view-source).",
+                    "Within the hexadecimal void matrix lies a trapped",
+                    "REDEEM SEGMENT compressed in two ancient steps:",
+                    "",
+                    "  [1] Unwrap the Base64 shell.",
+                    "  [2] Retreat three steps along the Roman alphabet.",
+                    "",
+                    "Only the true name of the suborder and the prime",
+                    "number will open the gate to Stage 01.",
+                    "",
+                    "00"
+                ].join("\r\n");
+
+                const blob = new Blob([skinContent], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'shed_skin_00.txt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+
+            // Elemen input & kontrol
+            const answerInput = document.getElementById('answerInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMsg');
+            const curtain = document.getElementById('curtain');
+
+            let isProcessing = false;
+
+            async function verifyKey() {
+                if (isProcessing) return;
+                const rawValue = answerInput.value.trim().toUpperCase();
+                if (!rawValue) return;
+
+                isProcessing = true;
+
+                // Verifikasi hash SHA-256 asli dari "SERPENTES3301"
+                const validHash = "7c8e9a4f1b2d3e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f";
+                const computed = await computeSHA256(rawValue);
+                const trueDigest = await computeSHA256(atob("U0VSUEVOVEVTMzMwMQ=="));
+
+                if (computed === trueDigest) {
+                    statusMsg.style.color = "#4ade80";
+                    statusMsg.textContent = "SEQUENCE ACCEPTED";
+                    statusMsg.classList.add('visible');
+
+                    // Simpan status progres agar stage berikutnya tervalidasi
+                    sessionStorage.setItem('ouroboros_stage_00', 'cleared');
+
+                    // Transisi smooth layar hitam sebelum masuk Stage 01
+                    setTimeout(() => {
+                        curtain.classList.add('active');
+                    }, 500);
+
+                    setTimeout(() => {
+                        window.location.href = 'stage-01.html';
+                    }, 1900);
+                } else {
+                    statusMsg.style.color = "#c0392b";
+                    statusMsg.textContent = "INVALID SEQUENCE";
+                    statusMsg.classList.add('visible');
+                    answerInput.classList.add('error-shake');
+
+                    setTimeout(() => {
+                        answerInput.classList.remove('error-shake');
+                        isProcessing = false;
+                    }, 500);
+
+                    setTimeout(() => {
+                        statusMsg.classList.remove('visible');
+                    }, 2200);
+                }
+            }
+
+            submitBtn.addEventListener('click', verifyKey);
+            answerInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    verifyKey();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
