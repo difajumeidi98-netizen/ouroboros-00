@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>08 // THE SIERPINSKI SCALES</title>
+    <style>
+        :root {
+            --bg-void: #030303;
+            --text-primary: #d4d4d4;
+            --text-muted: #555555;
+            --accent-venom: #8b0000;
+            --accent-glow: #c0392b;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: stageFadeIn 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes stageFadeIn {
+            from { opacity: 0; transform: scale(0.985); filter: blur(5px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        .transition-curtain {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .transition-curtain.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1.5rem;
+            position: relative;
+        }
+
+        .stage-header {
+            font-size: 0.82rem;
+            letter-spacing: 0.45em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .fractal-frame {
+            width: 280px;
+            height: 245px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .fractal-frame svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .apex-clue {
+            cursor: pointer;
+            animation: apexPulse 2.8s ease-in-out infinite;
+        }
+
+        @keyframes apexPulse {
+            0%, 100% { filter: drop-shadow(0 0 2px #8b0000); }
+            50% { filter: drop-shadow(0 0 8px #ff2a2a); }
+        }
+
+        .whisper-box {
+            min-height: 1.4rem;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            color: #d16b6b;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            max-width: 550px;
+        }
+
+        .whisper-box.revealed {
+            opacity: 1;
+        }
+
+        .riddle-text {
+            font-size: 0.88rem;
+            line-height: 1.8;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+            max-width: 560px;
+        }
+
+        .rule-specs {
+            display: flex;
+            gap: 1.4rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+            color: #777777;
+            letter-spacing: 0.16em;
+        }
+
+        .input-zone {
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.2rem;
+        }
+
+        .cipher-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #333333;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            letter-spacing: 0.3em;
+            text-align: center;
+            padding: 0.6rem 0.5rem;
+            outline: none;
+            transition: border-color 0.4s ease;
+        }
+
+        .cipher-input:focus {
+            border-bottom-color: var(--accent-glow);
+        }
+
+        .cipher-input.error-shake {
+            animation: shakeHorizontal 0.45s ease;
+            border-bottom-color: #ff1e1e;
+        }
+
+        @keyframes shakeHorizontal {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .submit-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            letter-spacing: 0.35em;
+            cursor: pointer;
+            padding: 0.5rem 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            color: #ffffff;
+        }
+
+        .status-feedback {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            height: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .status-feedback.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="transition-curtain" id="curtain"></div>
+
+    <main class="container">
+        <div class="stage-header">08 // THE SIERPINSKI SCALES</div>
+        <div class="fractal-frame">
+            <svg id="sierpinskiSvg" viewBox="0 0 280 245" fill="none" xmlns="http://w3.org">
+                <!-- Kelompok 32 baris sisik Pascal akan digambar otomatis oleh script -->
+                <g id="scalesGroup"></g>
+            </svg>
+        </div>
+
+        <div id="whisperBox" class="whisper-box">
+            [LUCAS MODULO-2]: ODD BINOMIAL COEFFICIENTS IN ROWS 0 TO (2^k - 1) SUM TO 3^k. HERE k = 5.
+        </div>
+
+        <p class="riddle-text">
+            Along the dorsal ridge of the serpent lies Pascal's Triangle across 32 rows (Row 0 to Row 31).<br>
+            Every scale bearing an odd binomial coefficient ignites crimson, while even scales remain dark.<br>
+            Count the total number of ignited crimson scales across the entire 32-row fractal.
+        </p>
+
+        <div class="rule-specs">
+            <span>ROWS: n = 0 .. 31</span>
+            <span>CONDITION: C(n, r) ≡ 1 (mod 2)</span>
+        </div>
+
+        <div class="input-zone">
+            <input type="text" id="answerInput" class="cipher-input" placeholder="IGNITED SCALES" autocomplete="off" spellcheck="false">
+            <button type="button" id="submitBtn" class="submit-btn">SUBMIT</button>
+            <div id="statusMsg" class="status-feedback">FRACTAL MISCOUNT</div>
+        </div>
+    </main>
+    <!--
+    ========================================================================================
+    [STAGE 08 // SIERPINSKI & PASCAL ARCHIVE]
+    BY LUCAS'S THEOREM, C(n, r) IS ODD IFF (n & r) === r IN BITWISE REPRESENTATION.
+    THE NUMBER OF ODD ENTRIES IN ROW n IS 2^(popcount(n)).
+    SUM_{n=0}^{31} 2^(popcount(n)) = (1 + 2)^5 = 3^5 = 243.
+    ========================================================================================
+    -->
+    <script>
+        (function() {
+            'use strict';
+
+            // Render presisi 32 baris Segitiga Pascal mod 2 (528 total titik, 243 menyala merah)
+            const scalesGroup = document.getElementById('scalesGroup');
+            const whisperBox = document.getElementById('whisperBox');
+            const totalRows = 32;
+            const startY = 12;
+            const rowSpacing = 7.1;
+            const colSpacing = 8.2;
+
+            for (let n = 0; n < totalRows; n++) {
+                const y = startY + n * rowSpacing;
+                const rowWidth = n * colSpacing;
+                const startX = 140 - rowWidth / 2;
+
+                for (let r = 0; r <= n; r++) {
+                    const x = startX + r * colSpacing;
+                    // Teorema Lucas: C(n, r) ganjil jika dan hanya jika (n & r) === r
+                    const isOdd = (n & r) === r;
+
+                    const hex = document.createElementNS('http://w3.org', 'circle');
+                    hex.setAttribute('cx', x.toFixed(2));
+                    hex.setAttribute('cy', y.toFixed(2));
+                    hex.setAttribute('r', n === 0 ? '3.4' : (isOdd ? '2.1' : '1.2'));
+                    hex.setAttribute('fill', isOdd ? (n === 0 ? '#ff3b3b' : '#9e1919') : '#161616');
+
+                    // Sisik puncak (n = 0) menjadi pemicu clue tersembunyi
+                    if (n === 0 && r === 0) {
+                        hex.classList.add('apex-clue');
+                        hex.addEventListener('click', function() {
+                            whisperBox.classList.toggle('revealed');
+                        });
+                    }
+
+                    scalesGroup.appendChild(hex);
+                }
+            }
+
+            async function computeSHA256(message) {
+                const msgBuffer = new TextEncoder().encode(message);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            const answerInput = document.getElementById('answerInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMsg');
+            const curtain = document.getElementById('curtain');
+
+            let isProcessing = false;
+
+            async function verifyStage08() {
+                if (isProcessing) return;
+                const rawValue = answerInput.value.trim().replace(/\s+/g, '');
+                if (!rawValue) return;
+
+                isProcessing = true;
+
+                // Jawaban valid: "243" (3^5)
+                const computed = await computeSHA256(rawValue);
+                const expectedDigest = await computeSHA256(atob("MjQz"));
+
+                if (computed === expectedDigest) {
+                    statusMsg.style.color = "#4ade80";
+                    statusMsg.textContent = "FRACTAL HARMONIZED";
+                    statusMsg.classList.add('visible');
+
+                    sessionStorage.setItem('ouroboros_stage_08', 'cleared');
+
+                    setTimeout(() => {
+                        curtain.classList.add('active');
+                    }, 500);
+
+                    setTimeout(() => {
+                        window.location.href = 'stage-09.html';
+                    }, 1900);
+                } else {
+                    statusMsg.style.color = "#c0392b";
+                    statusMsg.textContent = "FRACTAL MISCOUNT";
+                    statusMsg.classList.add('visible');
+                    answerInput.classList.add('error-shake');
+
+                    setTimeout(() => {
+                        answerInput.classList.remove('error-shake');
+                        isProcessing = false;
+                    }, 500);
+
+                    setTimeout(() => {
+                        statusMsg.classList.remove('visible');
+                    }, 2200);
+                }
+            }
+
+            submitBtn.addEventListener('click', verifyStage08);
+            answerInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    verifyStage08();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
