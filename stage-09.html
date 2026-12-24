@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>09 // THE BLETCHLEY COIL</title>
+    <style>
+        :root {
+            --bg-void: #030303;
+            --text-primary: #d4d4d4;
+            --text-muted: #555555;
+            --accent-venom: #8b0000;
+            --accent-glow: #c0392b;
+            --brass-dim: #8a7348;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: stageFadeIn 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes stageFadeIn {
+            from { opacity: 0; transform: scale(0.985); filter: blur(5px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        .transition-curtain {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .transition-curtain.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1.6rem;
+            position: relative;
+        }
+
+        .stage-header {
+            font-size: 0.82rem;
+            letter-spacing: 0.45em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .enigma-chassis {
+            background: linear-gradient(180deg, #0c0c0c 0%, #070707 100%);
+            border: 1px solid #222222;
+            padding: 1.5rem 2rem 1.2rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.1rem;
+            position: relative;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85);
+        }
+
+        .rotor-bank {
+            display: flex;
+            gap: 1.4rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .rotor-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .rotor-label {
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            color: #666666;
+        }
+
+        .rotor-window {
+            width: 54px;
+            height: 68px;
+            background-color: #040404;
+            border: 1px solid #3a3224;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rotor-neighbor {
+            font-size: 0.75rem;
+            color: #333333;
+        }
+
+        .rotor-active {
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: #e6d5b8;
+            text-shadow: 0 0 8px rgba(138, 115, 72, 0.5);
+        }
+
+        .ciphertext-banner {
+            font-size: 1.3rem;
+            letter-spacing: 0.55em;
+            padding-left: 0.55em;
+            color: var(--accent-glow);
+            border-top: 1px solid #1c1c1c;
+            border-bottom: 1px solid #1c1c1c;
+            padding-top: 0.6rem;
+            padding-bottom: 0.6rem;
+            width: 100%;
+        }
+
+        .brass-screw {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid #5c4b30;
+            background-color: #14100a;
+            cursor: pointer;
+            opacity: 0.35;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            margin-top: 0.2rem;
+        }
+
+        .brass-screw:hover {
+            opacity: 1;
+            transform: rotate(90deg);
+        }
+
+        .whisper-box {
+            min-height: 1.4rem;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            color: #b59b6d;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            max-width: 560px;
+        }
+
+        .whisper-box.revealed {
+            opacity: 1;
+        }
+
+        .riddle-text {
+            font-size: 0.88rem;
+            line-height: 1.8;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+            max-width: 560px;
+        }
+
+        .input-zone {
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.2rem;
+        }
+
+        .cipher-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #333333;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            letter-spacing: 0.35em;
+            text-align: center;
+            padding: 0.6rem 0.5rem;
+            outline: none;
+            text-transform: uppercase;
+            transition: border-color 0.4s ease;
+        }
+
+        .cipher-input:focus {
+            border-bottom-color: var(--accent-glow);
+        }
+
+        .cipher-input.error-shake {
+            animation: shakeHorizontal 0.45s ease;
+            border-bottom-color: #ff1e1e;
+        }
+
+        @keyframes shakeHorizontal {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .submit-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            letter-spacing: 0.35em;
+            cursor: pointer;
+            padding: 0.5rem 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            color: #ffffff;
+        }
+
+        .status-feedback {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            height: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .status-feedback.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="transition-curtain" id="curtain"></div>
+
+    <main class="container">
+        <div class="stage-header">09 // THE BLETCHLEY COIL</div>
+        <div class="enigma-chassis">
+            <div class="rotor-bank">
+                <div class="rotor-unit">
+                    <span class="rotor-label">ROTOR I</span>
+                    <div class="rotor-window">
+                        <span class="rotor-neighbor">N</span>
+                        <span class="rotor-active">O</span>
+                        <span class="rotor-neighbor">P</span>
+                    </div>
+                </div>
+
+                <div class="rotor-unit">
+                    <span class="rotor-label">ROTOR II</span>
+                    <div class="rotor-window">
+                        <span class="rotor-neighbor">T</span>
+                        <span class="rotor-active">U</span>
+                        <span class="rotor-neighbor">V</span>
+                    </div>
+                </div>
+
+                <div class="rotor-unit">
+                    <span class="rotor-label">ROTOR III</span>
+                    <div class="rotor-window">
+                        <span class="rotor-neighbor">Q</span>
+                        <span class="rotor-active">R</span>
+                        <span class="rotor-neighbor">S</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ciphertext-banner" id="cipherBanner">Loading...</div>
+
+            <!-- Clue Tersembunyi: Sekrup Tembaga di Bawah Pelat Mesin -->
+            <div class="brass-screw" id="brassScrew" title=""></div>
+        </div>
+
+        <div id="whisperBox" class="whisper-box">
+            [ULTRA INTERCEPT]: REFLECTOR UKW-B | RING: A-A-A | STECKERBRETT: (P-S)(Y-T)(H-O).
+        </div>
+
+        <p class="riddle-text">
+            Intercepted from the subterranean wire at Hut 8.<br>
+            Three Wehrmacht rotors rest at initial window positions O - U - R.<br>
+            Reverse the reciprocal electrical path to reveal the six-letter serpent genus.
+        </p>
+
+        <div class="input-zone">
+            <input type="text" id="answerInput" class="cipher-input" placeholder="PLAINTEXT" maxlength="6" autocomplete="off" spellcheck="false">
+            <button type="button" id="submitBtn" class="submit-btn">DECRYPT</button>
+            <div id="statusMsg" class="status-feedback">GARBLED INTERCEPT</div>
+        </div>
+    </main>
+    <!--
+    ========================================================================================
+    [STAGE 09 // BLETCHLEY PARK ENIGMA M3 ARCHIVE]
+    ROTORS: I (EKMFLGDQVZNTOWYHXUSPAIBRCJ, NOTCH Q)
+            II (AJDKSIRUXBLHWTMCQGZNPYFVOE, NOTCH E)
+            III (BDFHJLCPRTXVZNYEIWGAKMUSQO, NOTCH V)
+    REFLECTOR B: YRUHQSLDPXNGOKMIEBFZCWVJAT
+    INITIAL WINDOW: O - U - R | PLUGBOARD: (P-S)(Y-T)(H-O)
+    RECIPROCAL PLAINTEXT: PYTHON
+    ========================================================================================
+    -->
+    <script>
+        (function() {
+            'use strict';
+
+            // Simulasi Enigma M3 Wehrmacht akurat untuk menghasilkan ciphertext eksak
+            const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const ROTORS = {
+                I:   { wiring: "EKMFLGDQVZNTOWYHXUSPAIBRCJ", notch: "Q" },
+                II:  { wiring: "AJDKSIRUXBLHWTMCQGZNPYFVOE", notch: "E" },
+                III: { wiring: "BDFHJLCPRTXVZNYEIWGAKMUSQO", notch: "V" }
+            };
+            const REFLECTOR_B = "YRUHQSLDPXNGOKMIEBFZCWVJAT";
+            const PLUGS = { P: 'S', S: 'P', Y: 'T', T: 'Y', H: 'O', O: 'H' };
+
+            function plugSwap(ch) {
+                return PLUGS[ch] || ch;
+            }
+
+            function forwardRotor(ch, wiring, pos) {
+                const idx = (ALPHABET.indexOf(ch) + pos) % 26;
+                const mapped = wiring[idx];
+                return ALPHABET[(ALPHABET.indexOf(mapped) - pos + 26) % 26];
+            }
+
+            function backwardRotor(ch, wiring, pos) {
+                const idx = (ALPHABET.indexOf(ch) + pos) % 26;
+                const target = ALPHABET[idx];
+                const wireIdx = wiring.indexOf(target);
+                return ALPHABET[(wireIdx - pos + 26) % 26];
+            }
+
+            function runEnigma(text) {
+                let p1 = ALPHABET.indexOf('O');
+                let p2 = ALPHABET.indexOf('U');
+                let p3 = ALPHABET.indexOf('R');
+                let out = "";
+
+                for (let i = 0; i < text.length; i++) {
+                    // Stepping mekanis sebelum enkripsi huruf
+                    const atNotch2 = ALPHABET[p2] === ROTORS.II.notch;
+                    const atNotch3 = ALPHABET[p3] === ROTORS.III.notch;
+
+                    if (atNotch2) {
+                        p1 = (p1 + 1) % 26;
+                        p2 = (p2 + 1) % 26;
+                    } else if (atNotch3) {
+                        p2 = (p2 + 1) % 26;
+                    }
+                    p3 = (p3 + 1) % 26;
+
+                    let c = plugSwap(text[i]);
+                    c = forwardRotor(c, ROTORS.III.wiring, p3);
+                    c = forwardRotor(c, ROTORS.II.wiring, p2);
+                    c = forwardRotor(c, ROTORS.I.wiring, p1);
+                    c = REFLECTOR_B[ALPHABET.indexOf(c)];
+                    c = backwardRotor(c, ROTORS.I.wiring, p1);
+                    c = backwardRotor(c, ROTORS.II.wiring, p2);
+                    c = backwardRotor(c, ROTORS.III.wiring, p3);
+                    c = plugSwap(c);
+                    out += c;
+                }
+                return out;
+            }
+
+            // Tampilkan ciphertext hasil enkripsi sejati dari "PYTHON"
+            const secretWord = atob("UFlUSE9O");
+            const trueCipher = runEnigma(secretWord);
+            document.getElementById('cipherBanner').textContent = trueCipher;
+
+            // Clue Interaktif saat sekrup tembaga ditekan
+            const brassScrew = document.getElementById('brassScrew');
+            const whisperBox = document.getElementById('whisperBox');
+            brassScrew.addEventListener('click', function() {
+                whisperBox.classList.toggle('revealed');
+            });
+
+            async function computeSHA256(message) {
+                const msgBuffer = new TextEncoder().encode(message);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            const answerInput = document.getElementById('answerInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMsg');
+            const curtain = document.getElementById('curtain');
+
+            let isProcessing = false;
+
+            async function verifyStage09() {
+                if (isProcessing) return;
+                const normalized = answerInput.value.trim().toUpperCase().replace(/[^A-Z]/g, '');
+                if (!normalized) return;
+
+                isProcessing = true;
+
+                // Jawaban valid: "PYTHON"
+                const computed = await computeSHA256(normalized);
+                const expectedDigest = await computeSHA256(secretWord);
+
+                if (computed === expectedDigest) {
+                    statusMsg.style.color = "#4ade80";
+                    statusMsg.textContent = "CIPHER BROKEN";
+                    statusMsg.classList.add('visible');
+
+                    sessionStorage.setItem('ouroboros_stage_09', 'cleared');
+
+                    setTimeout(() => {
+                        curtain.classList.add('active');
+                    }, 500);
+
+                    setTimeout(() => {
+                        window.location.href = 'stage-10.html';
+                    }, 1900);
+                } else {
+                    statusMsg.style.color = "#c0392b";
+                    statusMsg.textContent = "GARBLED INTERCEPT";
+                    statusMsg.classList.add('visible');
+                    answerInput.classList.add('error-shake');
+
+                    setTimeout(() => {
+                        answerInput.classList.remove('error-shake');
+                        isProcessing = false;
+                    }, 500);
+
+                    setTimeout(() => {
+                        statusMsg.classList.remove('visible');
+                    }, 2200);
+                }
+            }
+
+            submitBtn.addEventListener('click', verifyStage09);
+            answerInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    verifyStage09();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
