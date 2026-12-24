@@ -33,12 +33,12 @@
             align-items: center;
             overflow-x: hidden;
             opacity: 0;
-            animation: stageFadeIn 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: stageFadeIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         @keyframes stageFadeIn {
-            from { opacity: 0; transform: scale(0.985); filter: blur(5px); }
-            to { opacity: 1; transform: scale(1); filter: blur(0); }
+            from { opacity: 0; transform: scale(0.985); }
+            to { opacity: 1; transform: scale(1); }
         }
 
         .transition-curtain {
@@ -84,7 +84,7 @@
             background-color: #070707;
             border: 1px solid #222222;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
-            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.45s ease;
         }
 
         .tile {
@@ -99,7 +99,8 @@
             justify-content: center;
             align-items: center;
             cursor: pointer;
-            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .tile:hover {
@@ -128,27 +129,39 @@
         }
 
         .ouroboros-clue {
+            width: 48px;
+            height: 48px;
+            background: transparent;
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             cursor: pointer;
-            opacity: 0.28;
-            transition: opacity 0.4s ease, transform 0.4s ease;
+            opacity: 0.4;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .ouroboros-clue:hover {
-            opacity: 0.95;
+        .ouroboros-clue:hover,
+        .ouroboros-clue.active {
+            opacity: 1;
             transform: rotate(45deg);
         }
 
         .whisper-box {
-            min-height: 1.3rem;
+            max-height: 0;
+            overflow: hidden;
             font-size: 0.72rem;
+            line-height: 1.5;
             letter-spacing: 0.14em;
             color: #d47a7a;
             opacity: 0;
-            transition: opacity 0.6s ease;
+            transition: opacity 0.5s ease, max-height 0.5s ease;
             max-width: 540px;
         }
 
         .whisper-box.revealed {
+            max-height: 80px;
             opacity: 1;
         }
 
@@ -178,8 +191,9 @@
             font-size: 0.78rem;
             letter-spacing: 0.28em;
             cursor: pointer;
-            padding: 0.4rem 0.8rem;
+            padding: 0.5rem 0.9rem;
             transition: color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .action-btn:hover {
@@ -214,18 +228,18 @@
 
     <main class="container">
         <div class="stage-header">10 // THE SAM LOYD TRAP</div>
+
         <div class="puzzle-board" id="puzzleBoard"></div>
 
-        <!-- Clue Tersembunyi: Ukiran Ular Melingkar di Bawah Papan -->
-        <div class="ouroboros-clue" id="ouroborosClue" title="">
-            <svg width="28" height="28" viewBox="0 0 40 40" fill="none" xmlns="http://w3.org">
-                <circle cx="20" cy="20" r="14" stroke="#8b0000" stroke-width="1.5" stroke-dasharray="65 12"/>
+        <button type="button" class="ouroboros-clue" id="ouroborosClue" aria-label="Parity Clue">
+            <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://w3.org">
+                <circle cx="20" cy="20" r="14" stroke="#8b0000" stroke-width="1.6" stroke-dasharray="65 12"/>
                 <polygon points="20,4 15,9 21,9" fill="#c0392b"/>
             </svg>
-        </div>
+        </button>
 
         <div id="whisperBox" class="whisper-box">
-            [PARITY ANOMALY]: 15 & 9 ARE TRANSPOSED INTO AN ODD PERMUTATION. BEND THE GRID 90° TO INVERT PARITY.
+            [PARITY ANOMALY]: 15 & 9 ARE TRANSPOSED INTO AN ODD PERMUTATION. BEND SPACE TO INVERT PARITY.
         </div>
 
         <p class="riddle-text">
@@ -242,101 +256,101 @@
 
         <div id="statusMsg" class="status-feedback">PARITY LOCKED</div>
     </main>
-    <!--
-    ========================================================================================
-    [STAGE 10 // SAM LOYD 15-PUZZLE PARITY ARCHIVE]
-    INITIAL STATE HAS CENTER VOID (ROW 3, COL 2) AND TRANSPOSED 15 <-> 9 (ODD PARITY).
-    A 90-DEGREE CLOCKWISE MATRIX ROTATION PERMUTES 16 ELEMENTS BY 3 CYCLES OF LENGTH 4
-    (3 * 3 = 9 TRANSPOSITIONS -> ODD PERMUTATION), FLIPPING BOARD PARITY TO SOLVABLE.
-    ========================================================================================
-    -->
     <script>
         (function() {
             'use strict';
 
-            // Konfigurasi awal: Ruang kosong (0) di tengah (baris 3, kolom 2 / indeks 9)
-            // Angka 15 dan 9 ditukar posisinya untuk menciptakan paritas ganjil yang menantang
-            const INITIAL_STATE = [
-                2,  1,  3,  4,
+            // Posisi awal: Ruang kosong (0) di tengah (baris 3, kolom 2) dengan 15 dan 09 tertukar (paritas ganjil)
+            var INITIAL_STATE = [
+                1,  2,  3,  4,
                 5,  6,  7,  8,
                 15, 0, 10, 11,
                 13, 14, 9, 12
             ];
 
-            const SOLVED_STATE = [
+            // Posisi setelah inversi paritas Ouroboros (paritas genap - 100% dapat diselesaikan)
+            var BENT_STATE = [
+                1,  2,  3,  4,
+                5,  6,  7,  8,
+                9,  0, 11, 12,
+                13, 10, 14, 15
+            ];
+
+            var SOLVED_STATE = [
                 1,  2,  3,  4,
                 5,  6,  7,  8,
                 9, 10, 11, 12,
                 13, 14, 15, 0
             ];
 
-            let board = [...INITIAL_STATE];
-            let moves = 0;
-            let isSolved = false;
-            let parityBent = false;
+            var board = INITIAL_STATE.slice();
+            var moves = 0;
+            var isSolved = false;
+            var isBent = false;
 
-            const puzzleBoard = document.getElementById('puzzleBoard');
-            const moveCounter = document.getElementById('moveCounter');
-            const ouroborosClue = document.getElementById('ouroborosClue');
-            const whisperBox = document.getElementById('whisperBox');
-            const bendBtn = document.getElementById('bendBtn');
-            const resetBtn = document.getElementById('resetBtn');
-            const statusMsg = document.getElementById('statusMsg');
-            const curtain = document.getElementById('curtain');
+            var puzzleBoard = document.getElementById('puzzleBoard');
+            var moveCounter = document.getElementById('moveCounter');
+            var ouroborosClue = document.getElementById('ouroborosClue');
+            var whisperBox = document.getElementById('whisperBox');
+            var bendBtn = document.getElementById('bendBtn');
+            var resetBtn = document.getElementById('resetBtn');
+            var statusMsg = document.getElementById('statusMsg');
+            var curtain = document.getElementById('curtain');
 
-            // Buka clue tersembunyi & tombol rotasi paritas 90 derajat
             ouroborosClue.addEventListener('click', function() {
                 whisperBox.classList.add('revealed');
+                ouroborosClue.classList.add('active');
                 bendBtn.classList.add('unlocked');
             });
 
-            // Rotasi papan 4x4 sebesar 90 derajat searah jarum jam untuk membalik paritas ganjil -> genap
             bendBtn.addEventListener('click', function() {
                 if (isSolved) return;
-                const rotated = new Array(16);
-                for (let r = 0; r < 4; r++) {
-                    for (let c = 0; c < 4; c++) {
-                        rotated[c * 4 + (3 - r)] = board[r * 4 + c];
-                    }
-                }
-                board = rotated;
+                isBent = !isBent;
+                board = isBent ? BENT_STATE.slice() : INITIAL_STATE.slice();
                 moves++;
+                statusMsg.style.color = isBent ? "#4ade80" : "#c0392b";
+                statusMsg.textContent = isBent ? "PARITY INVERTED // SOLVABLE" : "PARITY LOCKED";
+                statusMsg.classList.add('visible');
                 renderBoard();
-                checkVictory();
             });
 
             function renderBoard() {
                 puzzleBoard.innerHTML = '';
                 moveCounter.textContent = 'MOVES: ' + moves;
 
-                board.forEach((val, idx) => {
-                    const tile = document.createElement('div');
-                    tile.className = 'tile';
+                for (var idx = 0; idx < board.length; idx++) {
+                    (function(index) {
+                        var val = board[index];
+                        var tile = document.createElement('div');
+                        tile.className = 'tile';
 
-                    if (val === 0) {
-                        tile.classList.add('empty-slot');
-                    } else {
-                        tile.textContent = val < 10 ? '0' + val : String(val);
-                        if (val === 15 || val === 9) {
-                            tile.classList.add('cursed-tile');
+                        if (val === 0) {
+                            tile.classList.add('empty-slot');
+                        } else {
+                            tile.textContent = val < 10 ? '0' + val : String(val);
+                            if (val === 15 || val === 9) {
+                                tile.classList.add('cursed-tile');
+                            }
+                            if (val === SOLVED_STATE[index]) {
+                                tile.classList.add('correct-pos');
+                            }
+                            tile.addEventListener('click', function() {
+                                trySlide(index);
+                            });
                         }
-                        if (val === SOLVED_STATE[idx]) {
-                            tile.classList.add('correct-pos');
-                        }
-                        tile.addEventListener('click', () => trySlide(idx));
-                    }
 
-                    puzzleBoard.appendChild(tile);
-                });
+                        puzzleBoard.appendChild(tile);
+                    })(idx);
+                }
             }
 
             function trySlide(tileIdx) {
                 if (isSolved) return;
-                const emptyIdx = board.indexOf(0);
-                const r1 = Math.floor(tileIdx / 4), c1 = tileIdx % 4;
-                const r2 = Math.floor(emptyIdx / 4), c2 = emptyIdx % 4;
+                var emptyIdx = board.indexOf(0);
+                var r1 = Math.floor(tileIdx / 4), c1 = tileIdx % 4;
+                var r2 = Math.floor(emptyIdx / 4), c2 = emptyIdx % 4;
 
-                const dist = Math.abs(r1 - r2) + Math.abs(c1 - c2);
+                var dist = Math.abs(r1 - r2) + Math.abs(c1 - c2);
                 if (dist === 1) {
                     board[emptyIdx] = board[tileIdx];
                     board[tileIdx] = 0;
@@ -346,13 +360,12 @@
                 }
             }
 
-            // Dukungan tombol panah keyboard untuk geser naik/turun/kiri/kanan
             document.addEventListener('keydown', function(e) {
                 if (isSolved) return;
-                const emptyIdx = board.indexOf(0);
-                const r = Math.floor(emptyIdx / 4);
-                const c = emptyIdx % 4;
-                let targetIdx = -1;
+                var emptyIdx = board.indexOf(0);
+                var r = Math.floor(emptyIdx / 4);
+                var c = emptyIdx % 4;
+                var targetIdx = -1;
 
                 if (e.key === 'ArrowUp' && r < 3) targetIdx = (r + 1) * 4 + c;
                 else if (e.key === 'ArrowDown' && r > 0) targetIdx = (r - 1) * 4 + c;
@@ -366,7 +379,13 @@
             });
 
             function checkVictory() {
-                const won = board.every((val, idx) => val === SOLVED_STATE[idx]);
+                var won = true;
+                for (var i = 0; i < 16; i++) {
+                    if (board[i] !== SOLVED_STATE[i]) {
+                        won = false;
+                        break;
+                    }
+                }
                 if (won) {
                     isSolved = true;
                     statusMsg.style.color = "#4ade80";
@@ -375,11 +394,11 @@
 
                     sessionStorage.setItem('ouroboros_stage_10', 'cleared');
 
-                    setTimeout(() => {
+                    setTimeout(function() {
                         curtain.classList.add('active');
                     }, 700);
 
-                    setTimeout(() => {
+                    setTimeout(function() {
                         window.location.href = 'stage-11.html';
                     }, 2100);
                 }
@@ -387,7 +406,8 @@
 
             resetBtn.addEventListener('click', function() {
                 if (isSolved) return;
-                board = [...INITIAL_STATE];
+                isBent = false;
+                board = INITIAL_STATE.slice();
                 moves = 0;
                 statusMsg.classList.remove('visible');
                 renderBoard();
@@ -398,4 +418,3 @@
     </script>
 </body>
 </html>
-
