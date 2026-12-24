@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>01 // THE ANTIKYTHERA GEAR</title>
+    <style>
+        :root {
+            --bg-void: #030303;
+            --text-primary: #d4d4d4;
+            --text-muted: #555555;
+            --accent-venom: #8b0000;
+            --accent-glow: #c0392b;
+            --gold-ancient: #9a7b4f;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: stageFadeIn 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes stageFadeIn {
+            from { opacity: 0; transform: scale(0.985); filter: blur(5px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        .transition-curtain {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .transition-curtain.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1.8rem;
+            position: relative;
+        }
+
+        .stage-header {
+            font-size: 0.82rem;
+            letter-spacing: 0.45em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .astrolabe-frame {
+            width: 270px;
+            height: 270px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .astrolabe-frame svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .gear-outer {
+            transform-origin: 150px 150px;
+            animation: spinCW 38s linear infinite;
+        }
+
+        .gear-middle {
+            transform-origin: 150px 150px;
+            animation: spinCCW 22.3s linear infinite;
+        }
+
+        .gear-inner {
+            transform-origin: 150px 150px;
+            animation: spinCW 12s linear infinite;
+        }
+
+        @keyframes spinCW {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spinCCW {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        .hidden-scale-node {
+            cursor: pointer;
+            transition: opacity 0.3s ease;
+        }
+
+        .hidden-scale-node:hover {
+            opacity: 1 !important;
+        }
+
+        .whisper-box {
+            min-height: 1.4rem;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            color: var(--gold-ancient);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            max-width: 520px;
+        }
+
+        .whisper-box.revealed {
+            opacity: 1;
+        }
+
+        .riddle-text {
+            font-size: 0.9rem;
+            line-height: 1.8;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+            max-width: 560px;
+        }
+
+        .riddle-specs {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            font-size: 0.78rem;
+            color: #888888;
+            letter-spacing: 0.15em;
+        }
+
+        .input-zone {
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.3rem;
+        }
+
+        .cipher-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #333333;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            letter-spacing: 0.3em;
+            text-align: center;
+            padding: 0.6rem 0.5rem;
+            outline: none;
+            transition: border-color 0.4s ease;
+        }
+
+        .cipher-input:focus {
+            border-bottom-color: var(--accent-glow);
+        }
+
+        .cipher-input.error-shake {
+            animation: shakeHorizontal 0.45s ease;
+            border-bottom-color: #ff1e1e;
+        }
+
+        @keyframes shakeHorizontal {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .submit-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            letter-spacing: 0.35em;
+            cursor: pointer;
+            padding: 0.5rem 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            color: #ffffff;
+        }
+
+        .status-feedback {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            height: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .status-feedback.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="transition-curtain" id="curtain"></div>
+
+    <main class="container">
+        <div class="stage-header">01 // THE ANTIKYTHERA GEAR</div>
+        <div class="astrolabe-frame">
+            <svg viewBox="0 0 300 300" fill="none" xmlns="http://w3.org">
+                <!-- Cincin Bingkai Luar Statis -->
+                <circle cx="150" cy="150" r="138" stroke="#1c1c1c" stroke-width="1.5"/>
+                <circle cx="150" cy="150" r="132" stroke="#141414" stroke-width="1" stroke-dasharray="3 6"/>
+
+                <!-- Simbol Kepala Ular Penanda Titik Nol (Atas) -->
+                <polygon points="150,6 144,18 150,15 156,18" fill="#8b0000"/>
+
+                <!-- Cincin Luar: 19 Gigi Metonik (CW) -->
+                <g class="gear-outer">
+                    <circle cx="150" cy="150" r="115" stroke="#3a3a3a" stroke-width="2" stroke-dasharray="18 20"/>
+                    <line x1="150" y1="150" x2="150" y2="25" stroke="#8b0000" stroke-width="2"/>
+                    <circle cx="150" cy="25" r="3" fill="#c0392b"/>
+                </g>
+
+                <!-- Cincin Tengah: 223 Gigi Saros (CCW) -->
+                <g class="gear-middle">
+                    <circle cx="150" cy="150" r="82" stroke="#52412a" stroke-width="2" stroke-dasharray="2 2.3"/>
+                    <line x1="150" y1="150" x2="150" y2="62" stroke="#9a7b4f" stroke-width="2"/>
+                    <polygon points="150,56 146,65 154,65" fill="#9a7b4f"/>
+                </g>
+
+                <!-- Cincin Dalam: 12 Gigi Zodiak (CW) -->
+                <g class="gear-inner">
+                    <circle cx="150" cy="150" r="48" stroke="#2c2c2c" stroke-width="3" stroke-dasharray="12 13"/>
+                    <line x1="150" y1="150" x2="150" y2="98" stroke="#d4d4d4" stroke-width="2.2"/>
+                    <circle cx="150" cy="98" r="2.5" fill="#ffffff"/>
+                </g>
+
+                <!-- Poros Inti -->
+                <circle cx="150" cy="150" r="7" fill="#080808" stroke="#8b0000" stroke-width="2"/>
+
+                <!-- Clue Tersembunyi: Sisik Ornamen di Bawah Bingkai (Klik untuk mengungkap) -->
+                <g id="secretScale" class="hidden-scale-node" opacity="0.22">
+                    <path d="M145 288 L150 280 L155 288 L150 294 Z" fill="#8b0000"/>
+                </g>
+            </svg>
+        </div>
+
+        <div id="whisperBox" class="whisper-box">
+            [INSCRIPTION]: SAROS SLIPS BACK 1 TOOTH EVERY 5 ZODIAC CYCLES. SEEK THE PRIME HARMONIC: METONIC × SAROS.
+        </div>
+
+        <p class="riddle-text">
+            Three bronze hands turn within the sunken bronze mechanism.<br>
+            All three begin aligned beneath the Serpent's Fang at zenith.<br>
+            Calculate the exact tick when the outer and middle cycles lock in prime resonance.
+        </p>
+
+        <div class="riddle-specs">
+            <span>OUTER: 19 TEETH (CW)</span>
+            <span>MIDDLE: 223 TEETH (CCW)</span>
+            <span>INNER: 12 TEETH (CW)</span>
+        </div>
+
+        <div class="input-zone">
+            <input type="text" id="answerInput" class="cipher-input" placeholder="TICK NUMBER" autocomplete="off" spellcheck="false">
+            <button type="button" id="submitBtn" class="submit-btn">SUBMIT</button>
+            <div id="statusMsg" class="status-feedback">MISALIGNED</div>
+        </div>
+    </main>
+    <!--
+    ========================================================================================
+    [STAGE 01 // ANTIKYTHERA ARCHIVE]
+    NOTE TO OBSERVER: 19 IS PRIME. 223 IS PRIME.
+    WHEN THE INNER WHEEL COMPLETES 5 CYCLES (60 TICKS), THE MIDDLE GEAR DRIFTS BY -1.
+    THE HARMONIC LOCK OCCURS AT THE PRODUCT OF THE TWO PRIMES.
+    ========================================================================================
+    -->
+    <script>
+        (function() {
+            'use strict';
+
+            // Proteksi Alur: Opsional memantau apakah pemain melewati halaman utama
+            // (Tetap mengizinkan pengujian langsung oleh pembuat, namun mencatat status)
+            if (!sessionStorage.getItem('ouroboros_stage_00')) {
+                sessionStorage.setItem('ouroboros_direct_entry', '01');
+            }
+
+            // Clue Interaktif saat sisik merah kecil di bawah bingkai ditekan
+            const secretScale = document.getElementById('secretScale');
+            const whisperBox = document.getElementById('whisperBox');
+            secretScale.addEventListener('click', function() {
+                whisperBox.classList.toggle('revealed');
+            });
+
+            async function computeSHA256(message) {
+                const msgBuffer = new TextEncoder().encode(message);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            const answerInput = document.getElementById('answerInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMsg');
+            const curtain = document.getElementById('curtain');
+
+            let isProcessing = false;
+
+            async function verifyStage01() {
+                if (isProcessing) return;
+                const rawValue = answerInput.value.trim().replace(/\s+/g, '');
+                if (!rawValue) return;
+
+                isProcessing = true;
+
+                // Jawaban valid: "4237" (19 * 223)
+                const computed = await computeSHA256(rawValue);
+                const expectedDigest = await computeSHA256(atob("NDIzNw=="));
+
+                if (computed === expectedDigest) {
+                    statusMsg.style.color = "#4ade80";
+                    statusMsg.textContent = "RESONANCE LOCKED";
+                    statusMsg.classList.add('visible');
+
+                    sessionStorage.setItem('ouroboros_stage_01', 'cleared');
+
+                    setTimeout(() => {
+                        curtain.classList.add('active');
+                    }, 500);
+
+                    setTimeout(() => {
+                        window.location.href = 'stage-02.html';
+                    }, 1900);
+                } else {
+                    statusMsg.style.color = "#c0392b";
+                    statusMsg.textContent = "MISALIGNED";
+                    statusMsg.classList.add('visible');
+                    answerInput.classList.add('error-shake');
+
+                    setTimeout(() => {
+                        answerInput.classList.remove('error-shake');
+                        isProcessing = false;
+                    }, 500);
+
+                    setTimeout(() => {
+                        statusMsg.classList.remove('visible');
+                    }, 2200);
+                }
+            }
+
+            submitBtn.addEventListener('click', verifyStage01);
+            answerInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    verifyStage01();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
+
