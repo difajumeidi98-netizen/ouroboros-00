@@ -32,12 +32,12 @@
             align-items: center;
             overflow-x: hidden;
             opacity: 0;
-            animation: stageFadeIn 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: stageFadeIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         @keyframes stageFadeIn {
-            from { opacity: 0; transform: scale(0.985); filter: blur(5px); }
-            to { opacity: 1; transform: scale(1); filter: blur(0); }
+            from { opacity: 0; transform: scale(0.985); }
+            to { opacity: 1; transform: scale(1); }
         }
 
         .transition-curtain {
@@ -63,7 +63,7 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 1.5rem;
+            gap: 1.4rem;
             position: relative;
         }
 
@@ -74,42 +74,48 @@
             text-transform: uppercase;
         }
 
-        .fractal-frame {
+        .fractal-wrapper {
+            position: relative;
             width: 280px;
             height: 245px;
             display: flex;
             justify-content: center;
             align-items: center;
-            position: relative;
         }
 
-        .fractal-frame svg {
-            width: 100%;
-            height: 100%;
-            overflow: visible;
+        #sierpinskiCanvas {
+            width: 280px;
+            height: 245px;
+            display: block;
         }
 
-        .apex-clue {
+        .apex-hotspot {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 44px;
+            height: 44px;
+            background: transparent;
+            border: none;
             cursor: pointer;
-            animation: apexPulse 2.8s ease-in-out infinite;
-        }
-
-        @keyframes apexPulse {
-            0%, 100% { filter: drop-shadow(0 0 2px #8b0000); }
-            50% { filter: drop-shadow(0 0 8px #ff2a2a); }
+            -webkit-tap-highlight-color: transparent;
         }
 
         .whisper-box {
-            min-height: 1.4rem;
+            max-height: 0;
+            overflow: hidden;
             font-size: 0.72rem;
+            line-height: 1.5;
             letter-spacing: 0.14em;
             color: #d16b6b;
             opacity: 0;
-            transition: opacity 0.6s ease;
+            transition: opacity 0.5s ease, max-height 0.5s ease;
             max-width: 550px;
         }
 
         .whisper-box.revealed {
+            max-height: 80px;
             opacity: 1;
         }
 
@@ -205,11 +211,10 @@
 
     <main class="container">
         <div class="stage-header">08 // THE SIERPINSKI SCALES</div>
-        <div class="fractal-frame">
-            <svg id="sierpinskiSvg" viewBox="0 0 280 245" fill="none" xmlns="http://w3.org">
-                <!-- Kelompok 32 baris sisik Pascal akan digambar otomatis oleh script -->
-                <g id="scalesGroup"></g>
-            </svg>
+
+        <div class="fractal-wrapper">
+            <canvas id="sierpinskiCanvas" width="560" height="490"></canvas>
+            <button type="button" id="apexClueBtn" class="apex-hotspot" aria-label="Apex Scale Clue"></button>
         </div>
 
         <div id="whisperBox" class="whisper-box">
@@ -233,78 +238,74 @@
             <div id="statusMsg" class="status-feedback">FRACTAL MISCOUNT</div>
         </div>
     </main>
-    <!--
-    ========================================================================================
-    [STAGE 08 // SIERPINSKI & PASCAL ARCHIVE]
-    BY LUCAS'S THEOREM, C(n, r) IS ODD IFF (n & r) === r IN BITWISE REPRESENTATION.
-    THE NUMBER OF ODD ENTRIES IN ROW n IS 2^(popcount(n)).
-    SUM_{n=0}^{31} 2^(popcount(n)) = (1 + 2)^5 = 3^5 = 243.
-    ========================================================================================
-    -->
     <script>
         (function() {
             'use strict';
 
-            // Render presisi 32 baris Segitiga Pascal mod 2 (528 total titik, 243 menyala merah)
-            const scalesGroup = document.getElementById('scalesGroup');
-            const whisperBox = document.getElementById('whisperBox');
-            const totalRows = 32;
-            const startY = 12;
-            const rowSpacing = 7.1;
-            const colSpacing = 8.2;
+            var canvas = document.getElementById('sierpinskiCanvas');
+            var ctx = canvas.getContext('2d');
+            var totalRows = 32;
+            var startY = 26;
+            var rowSpacing = 14.2;
+            var colSpacing = 16.4;
 
-            for (let n = 0; n < totalRows; n++) {
-                const y = startY + n * rowSpacing;
-                const rowWidth = n * colSpacing;
-                const startX = 140 - rowWidth / 2;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                for (let r = 0; r <= n; r++) {
-                    const x = startX + r * colSpacing;
-                    // Teorema Lucas: C(n, r) ganjil jika dan hanya jika (n & r) === r
-                    const isOdd = (n & r) === r;
+            for (var n = 0; n < totalRows; n++) {
+                var y = startY + n * rowSpacing;
+                var rowWidth = n * colSpacing;
+                var startX = (canvas.width / 2) - (rowWidth / 2);
 
-                    const hex = document.createElementNS('http://w3.org', 'circle');
-                    hex.setAttribute('cx', x.toFixed(2));
-                    hex.setAttribute('cy', y.toFixed(2));
-                    hex.setAttribute('r', n === 0 ? '3.4' : (isOdd ? '2.1' : '1.2'));
-                    hex.setAttribute('fill', isOdd ? (n === 0 ? '#ff3b3b' : '#9e1919') : '#161616');
+                for (var r = 0; r <= n; r++) {
+                    var x = startX + r * colSpacing;
+                    var isOdd = (n & r) === r;
 
-                    // Sisik puncak (n = 0) menjadi pemicu clue tersembunyi
-                    if (n === 0 && r === 0) {
-                        hex.classList.add('apex-clue');
-                        hex.addEventListener('click', function() {
-                            whisperBox.classList.toggle('revealed');
-                        });
+                    ctx.beginPath();
+                    ctx.arc(x, y, n === 0 ? 6.5 : (isOdd ? 4.2 : 2.2), 0, Math.PI * 2);
+
+                    if (isOdd) {
+                        ctx.fillStyle = n === 0 ? '#ff3b3b' : '#a81c1c';
+                        ctx.shadowColor = '#c0392b';
+                        ctx.shadowBlur = n === 0 ? 12 : 4;
+                    } else {
+                        ctx.fillStyle = '#1c1c1c';
+                        ctx.shadowBlur = 0;
                     }
-
-                    scalesGroup.appendChild(hex);
+                    ctx.fill();
                 }
             }
 
+            var apexClueBtn = document.getElementById('apexClueBtn');
+            var whisperBox = document.getElementById('whisperBox');
+            apexClueBtn.addEventListener('click', function() {
+                whisperBox.classList.toggle('revealed');
+            });
+
             async function computeSHA256(message) {
-                const msgBuffer = new TextEncoder().encode(message);
-                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-                const hashArray = Array.from(new Uint8Array(hashBuffer));
-                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                var msgBuffer = new TextEncoder().encode(message);
+                var hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                var hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(function(b) {
+                    return b.toString(16).padStart(2, '0');
+                }).join('');
             }
 
-            const answerInput = document.getElementById('answerInput');
-            const submitBtn = document.getElementById('submitBtn');
-            const statusMsg = document.getElementById('statusMsg');
-            const curtain = document.getElementById('curtain');
-
-            let isProcessing = false;
+            var answerInput = document.getElementById('answerInput');
+            var submitBtn = document.getElementById('submitBtn');
+            var statusMsg = document.getElementById('statusMsg');
+            var curtain = document.getElementById('curtain');
+            var isProcessing = false;
 
             async function verifyStage08() {
                 if (isProcessing) return;
-                const rawValue = answerInput.value.trim().replace(/\s+/g, '');
+                var rawValue = answerInput.value.trim().replace(/\s+/g, '');
                 if (!rawValue) return;
 
                 isProcessing = true;
 
-                // Jawaban valid: "243" (3^5)
-                const computed = await computeSHA256(rawValue);
-                const expectedDigest = await computeSHA256(atob("MjQz"));
+                // Jawaban valid: 243
+                var computed = await computeSHA256(rawValue);
+                var expectedDigest = await computeSHA256(atob("MjQz"));
 
                 if (computed === expectedDigest) {
                     statusMsg.style.color = "#4ade80";
@@ -313,11 +314,11 @@
 
                     sessionStorage.setItem('ouroboros_stage_08', 'cleared');
 
-                    setTimeout(() => {
+                    setTimeout(function() {
                         curtain.classList.add('active');
                     }, 500);
 
-                    setTimeout(() => {
+                    setTimeout(function() {
                         window.location.href = 'stage-09.html';
                     }, 1900);
                 } else {
@@ -326,12 +327,12 @@
                     statusMsg.classList.add('visible');
                     answerInput.classList.add('error-shake');
 
-                    setTimeout(() => {
+                    setTimeout(function() {
                         answerInput.classList.remove('error-shake');
                         isProcessing = false;
                     }, 500);
 
-                    setTimeout(() => {
+                    setTimeout(function() {
                         statusMsg.classList.remove('visible');
                     }, 2200);
                 }
