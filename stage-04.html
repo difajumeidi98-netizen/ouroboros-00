@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>04 // THE BRAHMA SERPENTS</title>
+    <style>
+        :root {
+            --bg-void: #030303;
+            --text-primary: #d4d4d4;
+            --text-muted: #555555;
+            --accent-venom: #8b0000;
+            --accent-glow: #c0392b;
+            --bronze-dim: #7a5c38;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            opacity: 0;
+            animation: stageFadeIn 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes stageFadeIn {
+            from { opacity: 0; transform: scale(0.985); filter: blur(5px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        .transition-curtain {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .transition-curtain.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1.7rem;
+            position: relative;
+        }
+
+        .stage-header {
+            font-size: 0.82rem;
+            letter-spacing: 0.45em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .temple-diagram {
+            width: 100%;
+            max-width: 440px;
+            height: 210px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .temple-diagram svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .cycle-arrow {
+            stroke-dasharray: 4 4;
+            animation: flowCycle 4s linear infinite;
+        }
+
+        @keyframes flowCycle {
+            to { stroke-dashoffset: -24; }
+        }
+
+        .secret-eye {
+            cursor: pointer;
+            opacity: 0.25;
+            transition: opacity 0.4s ease;
+        }
+
+        .secret-eye:hover {
+            opacity: 0.95;
+        }
+
+        .whisper-box {
+            min-height: 1.4rem;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            color: #b08956;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            max-width: 540px;
+        }
+
+        .whisper-box.revealed {
+            opacity: 1;
+        }
+
+        .riddle-text {
+            font-size: 0.88rem;
+            line-height: 1.8;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+            max-width: 560px;
+        }
+
+        .rule-badge {
+            font-size: 0.76rem;
+            letter-spacing: 0.22em;
+            color: var(--accent-glow);
+            border: 1px solid #240909;
+            background-color: #0b0303;
+            padding: 0.45rem 1rem;
+        }
+
+        .input-zone {
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.3rem;
+        }
+
+        .cipher-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #333333;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            letter-spacing: 0.3em;
+            text-align: center;
+            padding: 0.6rem 0.5rem;
+            outline: none;
+            transition: border-color 0.4s ease;
+        }
+
+        .cipher-input:focus {
+            border-bottom-color: var(--accent-glow);
+        }
+
+        .cipher-input.error-shake {
+            animation: shakeHorizontal 0.45s ease;
+            border-bottom-color: #ff1e1e;
+        }
+
+        @keyframes shakeHorizontal {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .submit-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            letter-spacing: 0.35em;
+            cursor: pointer;
+            padding: 0.5rem 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            color: #ffffff;
+        }
+
+        .status-feedback {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            height: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .status-feedback.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="transition-curtain" id="curtain"></div>
+
+    <main class="container">
+        <div class="stage-header">04 // THE BRAHMA SERPENTS</div>
+        <div class="temple-diagram">
+            <svg viewBox="0 0 440 210" fill="none" xmlns="http://w3.org">
+                <!-- Dasar Altar -->
+                <line x1="30" y1="175" x2="410" y2="175" stroke="#2c2c2c" stroke-width="2"/>
+
+                <!-- Tiga Pilar Kuil -->
+                <!-- Pilar I (Kiri) -->
+                <rect x="88" y="55" width="4" height="120" fill="#444444"/>
+                <text x="90" y="196" fill="#777777" font-size="11" text-anchor="middle">I</text>
+
+                <!-- Pilar II (Tengah) -->
+                <rect x="218" y="55" width="4" height="120" fill="#444444"/>
+                <text x="220" y="196" fill="#777777" font-size="11" text-anchor="middle">II</text>
+
+                <!-- Pilar III (Kanan) -->
+                <rect x="348" y="55" width="4" height="120" fill="#444444"/>
+                <text x="350" y="196" fill="#777777" font-size="11" text-anchor="middle">III</text>
+
+                <!-- 7 Cakram Bertingkat pada Pilar I -->
+                <rect x="42" y="162" width="96" height="9" rx="2" fill="#1c0808" stroke="#8b0000" stroke-width="1"/>
+                <rect x="48" y="150" width="84" height="9" rx="2" fill="#180808" stroke="#7a1c1c" stroke-width="1"/>
+                <rect x="54" y="138" width="72" height="9" rx="2" fill="#160a0a" stroke="#692626" stroke-width="1"/>
+                <rect x="60" y="126" width="60" height="9" rx="2" fill="#140c0c" stroke="#583030" stroke-width="1"/>
+                <rect x="66" y="114" width="48" height="9" rx="2" fill="#120e0e" stroke="#4a3a3a" stroke-width="1"/>
+                <rect x="72" y="102" width="36" height="9" rx="2" fill="#111010" stroke="#5c4730" stroke-width="1"/>
+                <rect x="78" y="90" width="24" height="9" rx="2" fill="#1a140d" stroke="#9a7b4f" stroke-width="1"/>
+
+                <!-- Panah Siklik Searah Jarum Jam (I -> II -> III -> I) -->
+                <path d="M105 40 Q 155 22, 205 40" stroke="#8b0000" stroke-width="1.2" class="cycle-arrow" fill="none"/>
+                <polygon points="207,41 199,36 201,42" fill="#8b0000"/>
+
+                <path d="M235 40 Q 285 22, 335 40" stroke="#8b0000" stroke-width="1.2" class="cycle-arrow" fill="none"/>
+                <polygon points="337,41 329,36 331,42" fill="#8b0000"/>
+
+                <path d="M345 20 Q 220 -2, 95 20" stroke="#4a3520" stroke-width="1" class="cycle-arrow" fill="none"/>
+                <polygon points="93,21 101,22 99,16" fill="#7a5c38"/>
+
+                <!-- Clue Tersembunyi: Mata Ular di Dasar Pilar II -->
+                <g id="secretEye" class="secret-eye">
+                    <ellipse cx="220" cy="182" rx="8" ry="4" stroke="#9a7b4f" stroke-width="1"/>
+                    <line x1="220" y1="179" x2="220" y2="185" stroke="#c0392b" stroke-width="1.2"/>
+                </g>
+            </svg>
+        </div>
+
+        <div id="whisperBox" class="whisper-box">
+            [TEMPLE CODEX]: CYCLIC RECURRENCE F(n) = 3·F(n-1) + 2, WHERE F(1) = 2. SOLVE FOR n = 7.
+        </div>
+
+        <p class="riddle-text">
+            Seven golden scales rest upon Pillar I in descending order.<br>
+            Transfer the entire coil onto Pillar III without placing a wider scale atop a narrower one.<br>
+            Bound by the Ouroboros cycle, scales may advance strictly one pillar clockwise per move.
+        </p>
+
+        <div class="rule-badge">ALLOWED TRANSITIONS: I → II → III → I</div>
+
+        <div class="input-zone">
+            <input type="text" id="answerInput" class="cipher-input" placeholder="MINIMUM MOVES" autocomplete="off" spellcheck="false">
+            <button type="button" id="submitBtn" class="submit-btn">SUBMIT</button>
+            <div id="statusMsg" class="status-feedback">BROKEN CYCLE</div>
+        </div>
+    </main>
+    <!--
+    ========================================================================================
+    [STAGE 04 // CYCLIC TOWER OF HANOI ARCHIVE]
+    STANDARD HANOI (DIRECT JUMPS ALLOWED): 2^n - 1.
+    CYCLIC HANOI (CLOCKWISE ONLY, 2 STEPS SHIFT I -> III): 3^n - 1.
+    FOR n = 7 DISKS: 3^7 - 1 = 2187 - 1 = 2186 MOVES.
+    ========================================================================================
+    -->
+    <script>
+        (function() {
+            'use strict';
+
+            const secretEye = document.getElementById('secretEye');
+            const whisperBox = document.getElementById('whisperBox');
+            secretEye.addEventListener('click', function() {
+                whisperBox.classList.toggle('revealed');
+            });
+
+            async function computeSHA256(message) {
+                const msgBuffer = new TextEncoder().encode(message);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            const answerInput = document.getElementById('answerInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMsg');
+            const curtain = document.getElementById('curtain');
+
+            let isProcessing = false;
+
+            async function verifyStage04() {
+                if (isProcessing) return;
+                const rawValue = answerInput.value.trim().replace(/[,\.\s]/g, '');
+                if (!rawValue) return;
+
+                isProcessing = true;
+
+                // Jawaban valid: "2186" (3^7 - 1)
+                const computed = await computeSHA256(rawValue);
+                const expectedDigest = await computeSHA256(atob("MjE4Ng=="));
+
+                if (computed === expectedDigest) {
+                    statusMsg.style.color = "#4ade80";
+                    statusMsg.textContent = "COIL TRANSFERRED";
+                    statusMsg.classList.add('visible');
+
+                    sessionStorage.setItem('ouroboros_stage_04', 'cleared');
+
+                    setTimeout(() => {
+                        curtain.classList.add('active');
+                    }, 500);
+
+                    setTimeout(() => {
+                        window.location.href = 'stage-05.html';
+                    }, 1900);
+                } else {
+                    statusMsg.style.color = "#c0392b";
+                    statusMsg.textContent = "BROKEN CYCLE";
+                    statusMsg.classList.add('visible');
+                    answerInput.classList.add('error-shake');
+
+                    setTimeout(() => {
+                        answerInput.classList.remove('error-shake');
+                        isProcessing = false;
+                    }, 500);
+
+                    setTimeout(() => {
+                        statusMsg.classList.remove('visible');
+                    }, 2200);
+                }
+            }
+
+            submitBtn.addEventListener('click', verifyStage04);
+            answerInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    verifyStage04();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
