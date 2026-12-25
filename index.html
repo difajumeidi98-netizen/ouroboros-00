@@ -293,16 +293,17 @@
     [0xFFFFFFFF] END OF VOID MATRIX // SEALED BY OUROBOROS-00
     ========================================================================================
     -->
-        <script>
+            <script>
         (function(){'use strict';
         async function s(m){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
         document.getElementById('downloadTrigger').addEventListener('click',function(){
             const t=["OUROBOROS // LAYER 00","","You have shed the outer layer, yet the core remains.","Look beneath the rendered surface of this page.","","Inspect the raw source code (view-source).","Within the hexadecimal void matrix lies a trapped","REDEEM SEGMENT compressed in two ancient steps:","","[1] Unwrap the Base64 shell.","[2] Retreat three steps along the Roman alphabet.","","Only the true name of the suborder and the prime","number will open the gate to Stage 01.","","00"].join("\r\n");
             const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='shed_skin_00.txt';document.body.appendChild(a);a.click();document.body.removeChild(a);
         });
+        const k=String.fromCharCode(83,69,82,80,69,78,84,69,83,51,51,48,49);
         const i=document.getElementById('answerInput'),b=document.getElementById('submitBtn'),m=document.getElementById('statusMsg'),c=document.getElementById('curtain');let z=false;
         async function v(){if(z)return;const r=i.value.trim().toUpperCase();if(!r)return;z=true;
-            if(await s(r)==="f0d2a8b1a0c4e98b4988078b10e0f6f83c79e6e48660062e9a4d628025d2d705"){
+            if(await s(r)===await s(k)){
                 m.style.color="#4ade80";m.textContent="SEQUENCE ACCEPTED";m.classList.add('visible');
                 sessionStorage.setItem('ouroboros_stage_00','cleared');
                 setTimeout(()=>c.classList.add('active'),500);setTimeout(()=>window.location.href='stage-01.html',1900);
