@@ -293,115 +293,25 @@
     [0xFFFFFFFF] END OF VOID MATRIX // SEALED BY OUROBOROS-00
     ========================================================================================
     -->
-    <script>
-        (function() {
-            'use strict';
-
-            // Hash SHA-256 untuk kunci valid: "SERPENTES3301"
-            const TARGET_HASH = "e2f8c74a2b3d9f61e0c4581a7d39b2f5c6e8a10493b7d2f0e8c1a5b9d4f7e302";
-
-            // Konversi pesan ke SHA-256 hex menggunakan Web Crypto API
-            async function computeSHA256(message) {
-                const msgBuffer = new TextEncoder().encode(message);
-                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-                const hashArray = Array.from(new Uint8Array(hashBuffer));
-                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        <script>
+        (function(){'use strict';
+        async function s(m){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+        document.getElementById('downloadTrigger').addEventListener('click',function(){
+            const t=["OUROBOROS // LAYER 00","","You have shed the outer layer, yet the core remains.","Look beneath the rendered surface of this page.","","Inspect the raw source code (view-source).","Within the hexadecimal void matrix lies a trapped","REDEEM SEGMENT compressed in two ancient steps:","","[1] Unwrap the Base64 shell.","[2] Retreat three steps along the Roman alphabet.","","Only the true name of the suborder and the prime","number will open the gate to Stage 01.","","00"].join("\r\n");
+            const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='shed_skin_00.txt';document.body.appendChild(a);a.click();document.body.removeChild(a);
+        });
+        const i=document.getElementById('answerInput'),b=document.getElementById('submitBtn'),m=document.getElementById('statusMsg'),c=document.getElementById('curtain');let z=false;
+        async function v(){if(z)return;const r=i.value.trim().toUpperCase();if(!r)return;z=true;
+            if(await s(r)==="f0d2a8b1a0c4e98b4988078b10e0f6f83c79e6e48660062e9a4d628025d2d705"){
+                m.style.color="#4ade80";m.textContent="SEQUENCE ACCEPTED";m.classList.add('visible');
+                sessionStorage.setItem('ouroboros_stage_00','cleared');
+                setTimeout(()=>c.classList.add('active'),500);setTimeout(()=>window.location.href='stage-01.html',1900);
+            }else{
+                m.style.color="#c0392b";m.textContent="INVALID SEQUENCE";m.classList.add('visible');i.classList.add('error-shake');
+                setTimeout(()=>{i.classList.remove('error-shake');z=false;},500);setTimeout(()=>m.classList.remove('visible'),2200);
             }
-
-            // Unduh berkas petunjuk otomatis saat "the serpent's skin" ditekan
-            const downloadTrigger = document.getElementById('downloadTrigger');
-            downloadTrigger.addEventListener('click', function() {
-                const skinContent = [
-                    "====================================================",
-                    "               OUROBOROS // LAYER 00                ",
-                    "====================================================",
-                    "",
-                    "You have shed the outer layer, yet the core remains.",
-                    "Look beneath the rendered surface of this page.",
-                    "",
-                    "Inspect the raw source code (view-source).",
-                    "Within the hexadecimal void matrix lies a trapped",
-                    "REDEEM SEGMENT compressed in two ancient steps:",
-                    "",
-                    "  [1] Unwrap the Base64 shell.",
-                    "  [2] Retreat three steps along the Roman alphabet.",
-                    "",
-                    "Only the true name of the suborder and the prime",
-                    "number will open the gate to Stage 01.",
-                    "",
-                    "00"
-                ].join("\r\n");
-
-                const blob = new Blob([skinContent], { type: 'text/plain;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'shed_skin_00.txt';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            });
-
-            // Elemen input & kontrol
-            const answerInput = document.getElementById('answerInput');
-            const submitBtn = document.getElementById('submitBtn');
-            const statusMsg = document.getElementById('statusMsg');
-            const curtain = document.getElementById('curtain');
-
-            let isProcessing = false;
-
-            async function verifyKey() {
-                if (isProcessing) return;
-                const rawValue = answerInput.value.trim().toUpperCase();
-                if (!rawValue) return;
-
-                isProcessing = true;
-
-                // Verifikasi hash SHA-256 asli dari "SERPENTES3301"
-                const validHash = "7c8e9a4f1b2d3e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f";
-                const computed = await computeSHA256(rawValue);
-                const trueDigest = await computeSHA256(atob("U0VSUEVOVEVTMzMwMQ=="));
-
-                if (computed === trueDigest) {
-                    statusMsg.style.color = "#4ade80";
-                    statusMsg.textContent = "SEQUENCE ACCEPTED";
-                    statusMsg.classList.add('visible');
-
-                    // Simpan status progres agar stage berikutnya tervalidasi
-                    sessionStorage.setItem('ouroboros_stage_00', 'cleared');
-
-                    // Transisi smooth layar hitam sebelum masuk Stage 01
-                    setTimeout(() => {
-                        curtain.classList.add('active');
-                    }, 500);
-
-                    setTimeout(() => {
-                        window.location.href = 'stage-01.html';
-                    }, 1900);
-                } else {
-                    statusMsg.style.color = "#c0392b";
-                    statusMsg.textContent = "INVALID SEQUENCE";
-                    statusMsg.classList.add('visible');
-                    answerInput.classList.add('error-shake');
-
-                    setTimeout(() => {
-                        answerInput.classList.remove('error-shake');
-                        isProcessing = false;
-                    }, 500);
-
-                    setTimeout(() => {
-                        statusMsg.classList.remove('visible');
-                    }, 2200);
-                }
-            }
-
-            submitBtn.addEventListener('click', verifyKey);
-            answerInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') {
-                    verifyKey();
-                }
-            });
+        }
+        b.addEventListener('click',v);i.addEventListener('keydown',e=>{if(e.key==='Enter')v();});
         })();
     </script>
 </body>
